@@ -31,6 +31,9 @@ export interface VaultSettings {
 	transcriptionInsertMode: TranscriptionInsertMode;
 	// 3-QUAL-02: 전사 시 화자 라벨([화자 N]) 자동 부여
 	labelSpeakers: boolean;
+	// 3-PIPE-07: VAD 기반 무음 사전 트리밍
+	enableVadTrimming: boolean;
+	vadSilenceThresholdDb: number;
 	// 로컬 LLM 사후 요약 연계 (3-POST-01)
 	enableLocalLlm: boolean;
 	localLlmEndpoint: string;
@@ -76,6 +79,8 @@ export const DEFAULT_VAULT_SETTINGS: VaultSettings = {
 	onTabCloseAction: "stop-and-attach",
 	transcriptionInsertMode: "auto",
 	labelSpeakers: false,
+	enableVadTrimming: false,
+	vadSilenceThresholdDb: -40,
 	enableLocalLlm: false,
 	localLlmEndpoint: "http://localhost:11434",
 	localLlmModel: "qwen2.5:7b",
@@ -205,6 +210,18 @@ export function normalizeVaultSettings(value: unknown): VaultSettings {
 			throw new Error("labelSpeakers 설정이 올바르지 않습니다.");
 		}
 		result.labelSpeakers = value.labelSpeakers;
+	}
+	if (value.enableVadTrimming !== undefined) {
+		if (typeof value.enableVadTrimming !== "boolean") {
+			throw new Error("enableVadTrimming 설정이 올바르지 않습니다.");
+		}
+		result.enableVadTrimming = value.enableVadTrimming;
+	}
+	if (value.vadSilenceThresholdDb !== undefined) {
+		if (typeof value.vadSilenceThresholdDb !== "number" || !Number.isFinite(value.vadSilenceThresholdDb)) {
+			throw new Error("vadSilenceThresholdDb 설정이 올바르지 않습니다.");
+		}
+		result.vadSilenceThresholdDb = Math.max(-90, Math.min(-6, value.vadSilenceThresholdDb));
 	}
 	if (value.enableLocalLlm !== undefined) {
 		if (typeof value.enableLocalLlm !== "boolean") {

@@ -6,6 +6,16 @@
 
 ## 2026-11-27
 
+### 오디오 무음 감지(VAD) 및 지능형 사전 트리밍 (3-PIPE-07, closes #26)
+- **VAD 트리밍 순수 모듈 추가 (`src/vadTrimming.ts`)**:
+  - `computeFrameRms`: PCM 16bit LE 프레임 RMS(0~1 정규화) 계산.
+  - `detectSilenceRegions`: 프레임 RMS 임계값 기반 무음 구간 감지(최소 무음 길이 미만 쉼표는 발화로 간주, 끝부분 무음 포함).
+  - `mergeSilenceRegions`: 패딩 적용·구간 병합·정렬.
+  - `buildTrimPlan`: 무음 제거 후 발화 구간 목록을 원본 타임스탬프 오프셋 보존 상태로 산출(제거 총 길이 포함).
+- **설정 추가**: `enableVadTrimming`(기본 off), `vadSilenceThresholdDb`(기본 -40, -90~-6 클램프) + 검증.
+- **테스트**: `test/vadTrimming.test.ts` 12건 추가 (전체 222개 통과).
+- **범위 메모**: Silero VAD 모델 연동·트랜스크립션 파이프라인 실제 적용은 후속 단계로 유지. 순수 감지/계획 로직과 설정 검증은 완료.
+
 ### 도메인 어휘 & 고유명사 사전 관리 및 --prompt 자동 합성 (3-UX-14, closes #25)
 - **어휘 사전 순수 모듈 추가 (`src/vocabulary.ts`)**:
   - `normalizeVocabularyEntry`/`normalizeVocabularyEntries`: 태그 어휘 정규화(공백 압축·길이 제한) 및 (term, profile) 쌍 기준 중복 제거.
