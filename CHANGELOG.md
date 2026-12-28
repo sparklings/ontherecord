@@ -6,6 +6,13 @@
 
 ## 2026-11-27
 
+### 에어갭(Air-Gapped) 망분리 네트워크 차단 가드레일 테스트 (3-SEC-02, closes #18)
+- **에어갭 가드레일 단위 테스트 추가 (`test/airGapGuardrail.test.ts`)**:
+  - `src/` 전체 소스 정적 스캔: 하드코딩된 외부 http(s) 엔드포인트가 화이트리스트(SVG xmlns, 사용자 실행형 모델 다운로드 URL, localhost 기본 엔드포인트) 외 0건임을 자동 검증.
+  - 네트워크 호출 API(`fetch`/`XMLHttpRequest`/`axios`/`net.connect`/`WebSocket` 등)가 로컬 전용 클라이언트(`localLlmClient.ts`)에서만 사용됨을 강제.
+  - `isLocalhostEndpoint` 차단 회귀 검증: 클라우드 API, 사설망 내부 IP(192.168/10/172.16/100.64), 메타데이터 서비스(169.254.169.254) 전부 원천 차단 확인.
+  - 로컬 LLM 클라이언트의 fetch 경로가 localhost 게이트(`isLocalhostEndpoint`) 없이 유입되지 않음을 구조적으로 검증.
+
 ### 전사문 다중 포맷(SRT/VTT/TXT/CSV) 내보내기 및 클립보드 복사 (3-UX-15, closes #17)
 - **순수 직렬화 모듈 추가 (`src/transcriptExport.ts`)**:
   - 세그먼트 기반 전사문을 자막 표준 `SRT`(`HH:MM:SS,mmm` 큐, 종==시작 시 최소 2초 보정), `VTT`(`WEBVTT` 헤더, `.` 밀리초 구분), 순수 텍스트(`TXT`, 세그먼트 부재 시 원문 폴백), 타임스탬프 스프레드시트(`CSV`, RFC4180 이스케이프, 헤더 `start_time,end_time,start_seconds,end_seconds,text`)로 직렬화.
