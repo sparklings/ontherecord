@@ -1,4 +1,6 @@
 import { buildSummaryPrompt } from "./summaryPrompt.ts";
+import type { SummaryTemplate } from "./summaryTemplates.ts";
+import { buildSummaryPromptWithTemplate } from "./summaryTemplates.ts";
 
 export interface LlmConnectionTestResult {
 	ok: boolean;
@@ -13,6 +15,8 @@ export interface GenerateSummaryOptions {
 	transcript: string;
 	abortSignal?: AbortSignal;
 	timeoutMs?: number;
+	/** 회의 유형별 요약 템플릿 (3-POST-02). 미지정 시 기본 템플릿 사용 */
+	template?: SummaryTemplate | null;
 }
 
 /**
@@ -139,7 +143,9 @@ export async function generateMeetingSummary(options: GenerateSummaryOptions): P
 	}
 
 	const base = normalizeEndpointUrl(endpoint);
-	const { system, user } = buildSummaryPrompt(transcript);
+	const { system, user } = options.template
+		? buildSummaryPromptWithTemplate(transcript, options.template)
+		: buildSummaryPrompt(transcript);
 
 	// 내부 타임아웃 컨트롤러 생성
 	const timeoutController = new AbortController();

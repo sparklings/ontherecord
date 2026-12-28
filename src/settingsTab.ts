@@ -3,6 +3,7 @@ import type { App, Plugin } from "obsidian";
 import type { LocalSettings, VaultSettings } from "./settings.ts";
 import { SUPPORTED_MODELS, checkModelFileInstalled, buildModelDownloadCommand } from "./modelCatalog.ts";
 import { t } from "./i18n.ts";
+import { listSummaryTemplates, validateCustomSummaryTemplate } from "./summaryTemplates.ts";
 import {
 	runSelfDiagnostics,
 	buildDiagnosticReport,
@@ -276,6 +277,72 @@ export class OnTheRecordSettingTab extends PluginSettingTab {
 			const seconds = Number(input8.value);
 			if (Number.isInteger(seconds) && seconds >= 1 && seconds <= 60) {
 				void this.updateVaultSettings({ stabilizationSeconds: seconds });
+			}
+		};
+
+		// Card 9: 회의 유형별 LLM 요약 템플릿 (3-POST-02)
+		const card9 = stack.createDiv({ cls: "otr-setting-card" });
+		const info9 = card9.createDiv({ cls: "otr-setting-card-info" });
+		info9.createDiv({ text: t("settings.summaryTpl.title"), cls: "otr-setting-card-title" });
+		info9.createDiv({ text: t("settings.summaryTpl.desc"), cls: "otr-setting-card-desc" });
+
+		const select9 = card9.createEl("select", { cls: "otr-setting-select" });
+		const templates = listSummaryTemplates(vaultSettings.customSummaryTemplates);
+		for (const tpl of templates) {
+			const opt = select9.createEl("option", { text: tpl.label, value: tpl.id });
+			if (tpl.id === vaultSettings.summaryTemplateId) opt.selected = true;
+		}
+		select9.onchange = () => {
+			void this.updateVaultSettings({ summaryTemplateId: select9.value });
+		};
+
+		// 커스텀 템플릿 목록 (삭제 버튼 포함)
+		const customList = card9.createDiv({ cls: "otr-summary-tpl-list" });
+		for (const custom of vaultSettings.customSummaryTemplates) {
+			const row = customList.createDiv({ cls: "otr-summary-tpl-row" });
+			row.createSpan({ text: custom.name, cls: "otr-summary-tpl-name" });
+			row.createSpan({ text: t("settings.summaryTpl.customBadge"), cls: "otr-model-rec-pill" });
+			const delBtn = row.createEl("button", {
+				text: t("settings.summaryTpl.delete"),
+				cls: "otr-action-badge-btn",
+			});
+			delBtn.onclick = () => {
+				const next = vaultSettings.customSummaryTemplates.filter((c) => c.id !== custom.id);
+				const patch: Partial<VaultSettings> = { customSummaryTemplates: next };
+				if (vaultSettings.summaryTemplateId === custom.id) {
+					patch.summaryTemplateId = "preset:default";
+				}
+				void this.updateVaultSettings(patch);
+				new Notice(t("settings.summaryTpl.removed"));
+				this.display();
+			};
+		}
+
+		// 커스텀 템플릿 추가 버튼
+		const addBtn = card9.createEl("button", {
+			text: t("settings.summaryTpl.add"),
+			cls: "otr-guide-ghost-btn",
+		});
+		addBtn.onclick = () => {
+			const name = window.prompt(t("settings.summaryTpl.addPromptName"));
+			if (name === null || name.trim().length === 0) return;
+			const body = window.prompt(t("settings.summaryTpl.addPromptBody"));
+			if (body === null || body.trim().length === 0) return;
+			try {
+				const custom = validateCustomSummaryTemplate({
+					id: `custom:${Date.now().toString(36)}`,
+					name,
+					body,
+				});
+				void this.updateVaultSettings({
+					customSummaryTemplates: [...vaultSettings.customSummaryTemplates, custom],
+					summaryTemplateId: custom.id,
+				});
+				new Notice(t("settings.summaryTpl.added"));
+				this.display();
+			} catch (err: unknown) {
+				const msg = err instanceof Error ? err.message : String(err);
+				new Notice(msg);
 			}
 		};
 	}

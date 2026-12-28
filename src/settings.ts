@@ -1,3 +1,5 @@
+import { normalizeCustomSummaryTemplates, type CustomSummaryTemplate } from "./summaryTemplates.ts";
+
 export type DevicePreference = "auto" | "cpu" | "accelerator";
 export type GpuBackend = "auto" | "cpu" | "cuda" | "vulkan" | "openvino";
 export type RecordStartMode = "auto" | "manual";
@@ -30,6 +32,9 @@ export interface VaultSettings {
 	autoRecordTemplatePath?: string;
 	// 어휘 프롬프팅 (3-QUAL-01)
 	vocabularyPrompt: string;
+	// 회의 유형별 LLM 요약 템플릿 (3-POST-02)
+	summaryTemplateId: string;
+	customSummaryTemplates: CustomSummaryTemplate[];
 }
 
 export interface LocalSettings {
@@ -62,6 +67,8 @@ export const DEFAULT_VAULT_SETTINGS: VaultSettings = {
 	localLlmAutoSummarize: false,
 	meetingNoteTemplatePath: "",
 	vocabularyPrompt: "",
+	summaryTemplateId: "preset:default",
+	customSummaryTemplates: [],
 };
 
 export const DEFAULT_LOCAL_SETTINGS: LocalSettings = {
@@ -215,6 +222,18 @@ export function normalizeVaultSettings(value: unknown): VaultSettings {
 			throw new Error("vocabularyPrompt 설정이 올바르지 않습니다.");
 		}
 		result.vocabularyPrompt = value.vocabularyPrompt.trim();
+	}
+	if (value.summaryTemplateId !== undefined) {
+		if (typeof value.summaryTemplateId !== "string") {
+			throw new Error("summaryTemplateId 설정이 올바르지 않습니다.");
+		}
+		result.summaryTemplateId = value.summaryTemplateId.trim();
+	}
+	if (value.customSummaryTemplates !== undefined) {
+		if (!Array.isArray(value.customSummaryTemplates)) {
+			throw new Error("customSummaryTemplates 설정은 배열이어야 합니다.");
+		}
+		result.customSummaryTemplates = normalizeCustomSummaryTemplates(value.customSummaryTemplates);
 	}
 	return result;
 }

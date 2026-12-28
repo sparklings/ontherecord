@@ -91,6 +91,17 @@ export interface TranslationDict {
 	"settings.vocab.desc": string;
 	"settings.vocab.placeholder": string;
 
+	// Settings UI - Summary Templates (3-POST-02)
+	"settings.summaryTpl.title": string;
+	"settings.summaryTpl.desc": string;
+	"settings.summaryTpl.add": string;
+	"settings.summaryTpl.addPromptName": string;
+	"settings.summaryTpl.addPromptBody": string;
+	"settings.summaryTpl.added": string;
+	"settings.summaryTpl.removed": string;
+	"settings.summaryTpl.delete": string;
+	"settings.summaryTpl.customBadge": string;
+
 	// Settings UI - Workflow Tab
 	"settings.wf.heading": string;
 	"settings.wf.startMode.title": string;
@@ -199,6 +210,16 @@ export const translations: Record<SupportedLocale, TranslationDict> = {
 		"settings.vocab.desc": "Comma-separated technical terms or proper nouns to improve recognition accuracy.",
 		"settings.vocab.placeholder": "API, Obsidian, Whisper, Docker, TypeScript, Markdown",
 
+		"settings.summaryTpl.title": "LLM Summary Template",
+		"settings.summaryTpl.desc": "Choose the prompt template used for local AI meeting summaries. Built-in presets cover common meeting types; add your own custom template.",
+		"settings.summaryTpl.add": "Add custom template",
+		"settings.summaryTpl.addPromptName": "Enter a name for the new summary template:",
+		"settings.summaryTpl.addPromptBody": "Enter the template body in Markdown (section structure and instructions for the LLM):",
+		"settings.summaryTpl.added": "Custom summary template added.",
+		"settings.summaryTpl.removed": "Custom summary template removed.",
+		"settings.summaryTpl.delete": "Delete template",
+		"settings.summaryTpl.customBadge": "Custom",
+
 		"settings.wf.heading": "Meeting Notes & Recording Workflow",
 		"settings.wf.startMode.title": "Recording Start Trigger",
 		"settings.wf.startMode.desc": "Choose whether to automatically start recording when creating a new meeting note.",
@@ -303,6 +324,16 @@ export const translations: Record<SupportedLocale, TranslationDict> = {
 		"settings.vocab.title": "맞춤형 어휘 힌트",
 		"settings.vocab.desc": "한영 혼용 IT 전문용어나 고유명사를 쉼표로 구분해 입력하면 오인식을 줄일 수 있습니다.",
 		"settings.vocab.placeholder": "API, Obsidian, Whisper, Docker, TypeScript, Markdown",
+
+		"settings.summaryTpl.title": "LLM 요약 템플릿",
+		"settings.summaryTpl.desc": "로컬 AI 회의 요약에 사용될 프롬프트 템플릿을 선택하세요. 회의 유형별 내장 프리셋과 직접 작성하는 커스텀 템플릿을 지원합니다.",
+		"settings.summaryTpl.add": "커스텀 템플릿 추가",
+		"settings.summaryTpl.addPromptName": "새 요약 템플릿의 이름을 입력하세요:",
+		"settings.summaryTpl.addPromptBody": "템플릿 본문(마크다운 섹션 구조와 LLM 지시문)을 입력하세요:",
+		"settings.summaryTpl.added": "커스텀 요약 템플릿이 추가되었습니다.",
+		"settings.summaryTpl.removed": "커스텀 요약 템플릿이 삭제되었습니다.",
+		"settings.summaryTpl.delete": "템플릿 삭제",
+		"settings.summaryTpl.customBadge": "커스텀",
 
 		"settings.wf.heading": "회의록 및 녹음 워크플로",
 		"settings.wf.startMode.title": "회의록 작성 시 녹음 시작 방식",

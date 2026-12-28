@@ -61,6 +61,7 @@ import {
 } from "./audioPlaybackSync.ts";
 import { generateMeetingSummary } from "./localLlmClient.ts";
 import { extractTranscriptFromMarkdown, formatMeetingSummaryBlock } from "./summaryPrompt.ts";
+import { resolveSummaryTemplate } from "./summaryTemplates.ts";
 import { OnTheRecordSidebarView, OTR_SIDEBAR_VIEW_TYPE } from "./sidebarView.ts";
 import { createMeetingNote } from "./meetingNoteCreator.ts";
 import { parseAudioEmbedsFromMarkdown } from "./noteAudioExplorer.ts";
@@ -1012,6 +1013,10 @@ export default class OnTheRecordPlugin extends Plugin {
 				endpoint: this.vaultSettings.localLlmEndpoint,
 				model: this.vaultSettings.localLlmModel,
 				transcript: transcriptText,
+				template: resolveSummaryTemplate(
+					this.vaultSettings.summaryTemplateId,
+					this.vaultSettings.customSummaryTemplates,
+				),
 			});
 
 			const summaryBlock = formatMeetingSummaryBlock(summary, this.vaultSettings.localLlmModel);

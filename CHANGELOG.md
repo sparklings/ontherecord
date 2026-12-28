@@ -6,6 +6,18 @@
 
 ## 2026-11-27
 
+### 회의 유형별 LLM 요약 템플릿 프리셋 및 커스텀 템플릿 빌더 (3-POST-02, closes #20)
+- **순수 템플릿 모듈 추가 (`src/summaryTemplates.ts`)**:
+  - 내장 프리셋 5종(기본 회의 요약 + 회의 유형별 4종: 데일리 스크럼/스프린트, 1:1 면담, 고객 인터뷰/CS, 전략/경영 회의)을 마크다운 섹션 구조 systemPrompt로 내장. 모든 프리셋에 날조 방지 규칙 포함.
+  - `resolveSummaryTemplate`(프리셋→커스텀 조회, 미발견 시 기본 프리셋 폴백), `listSummaryTemplates`(드롭다운 목록), `buildSummaryPromptWithTemplate`(템플릿 적용 프롬프트 생성) 제공. 네트워크/Obsidian API 없이 동작하여 에어갭 가드레일 준수.
+  - `validateCustomSummaryTemplate`(저장 시 검증, `custom:` 프리픽스 + 최소 길이 강제) 및 `normalizeCustomSummaryTemplates`(설정 로드 시 관대한 정규화, 잘못된 항목·중복 id 제거) 제공.
+- **볼트 설정 확장 (`src/settings.ts`)**: `summaryTemplateId`(기본 `preset:default`)·`customSummaryTemplates`(기본 `[]`) 필드 추가 및 `normalizeVaultSettings` 검증 연결.
+- **로컬 LLM 클라이언트 연결 (`src/localLlmClient.ts`)**: `GenerateSummaryOptions.template` 선택 필드 추가. 템플릿 지정 시 `buildSummaryPromptWithTemplate` 사용, 미지정 시 기존 `buildSummaryPrompt` 유지(하위 호환).
+- **요약 생성 배선 (`src/main.ts`)**: `generateAndAppendSummary`에서 볼트 설정의 템플릿을 해석해 `generateMeetingSummary`에 전달. 수동 명령·자동 요약 경로 모두 적용.
+- **설정 탭 UI 추가 (`src/settingsTab.ts`)**: 워크플로우 탭에 `LLM 요약 템플릿` 카드 추가 — 프리셋+커스텀 드롭다운 선택, 커스텀 템플릿 목록(이름·커스텀 배지·삭제 버튼), `커스텀 템플릿 추가` 버튼(이름·마크다운 본문 입력, 추가 즉시 기본 선택). 삭제 시 선택 중이던 템플릿이면 기본 프리셋으로 폴백.
+- **i18n 키 추가 (`src/i18n.ts`)**: `settings.summaryTpl.*` 8개 키를 인터페이스·en·ko 사전에 동시 등록.
+- **단위 테스트 추가 (`test/summaryTemplates.test.ts`)**: 프리셋 구성·날조 방지 규칙, 기본 템플릿 동일성, resolve 폴백·커스텀 조회, 목록 조합, 프롬프트 생성, 검증 예외, 정규화 필터링 등 9개 케이스.
+
 ### 설정 탭 자가 진단 도구 및 익명 진단 리포트 생성기 (3-UX-16, closes #19)
 - **순수 자가 진단 모듈 추가 (`src/selfDiagnostics.ts`)**:
   - FFmpeg 실행 파일, whisper-cli 런타임 실행 파일, 모델 파일(비어있지 않음), 디스크 여유 공간 2GB(`MIN_FREE_DISK_BYTES`) 4개 점검을 1-클릭으로 수행하는 `runSelfDiagnostics` 제공.
