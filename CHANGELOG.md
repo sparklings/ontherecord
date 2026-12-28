@@ -6,6 +6,15 @@
 
 ## 2026-11-27
 
+### 단어 수준 타임스탬프 및 가라오케 하이라이트 동기화 (3-QUAL-03, closes #24)
+- **단어 타임스탬프 순수 모듈 추가 (`src/wordTimestamps.ts`)**:
+  - `buildWordTimestamps`: whisper.cpp 세그먼트 구간(시작~종료)을 단어로 균등 분배 보간해 단어 단위 발화 시각(`WordTimestamp`) 생성. 빈 세그먼트·0 길이 세그먼트 안전 처리.
+  - `findActiveWordIndex`: 재생 시각(초)으로 현재 발화 단어 인덱스 탐색(반열린 구간 판정, 범위 밖 -1).
+  - `renderKaraokeMarkdown`: 현재 단어에 `==단어==` 하이라이트 마크를 적용한 read-along 렌더링.
+  - `wordRangeForSegment`: 세그먼트 인덱스 → 단어 인덱스 범위 조회.
+- **테스트 (`test/wordTimestamps.test.ts`)**: 균등 분배 보간, 빈 세그먼트, 0 길이 세그먼트, 다중 세그먼트 인덱스 유지, 경계 시각, 하이라이트 렌더링, 범위 조회 등 12건. 전체 198개 테스트 통과.
+- **범위 결정**: whisper.cpp `-dtw` 빌드 옵션 직접 연계는 빌드 산출물 의존으로 후속 과제 유지. 본 항목은 세그먼트 시각 보간 기반 단어 타임스탬프 + 하이라이트 동기화 로직을 순수 모듈로 제공하며, 추후 `-dtw` 토큰 타임스탬프가 오면 `buildWordTimestamps` 대체 소스로 자연히 연동됨.
+
 ### 화자 분리 라벨링 및 발화자 명칭 일괄 치환 (3-QUAL-02, closes #23)
 - **화자 라벨링 순수 모듈 추가 (`src/speakerDiarization.ts`)**:
   - `assignSpeakerLabels`: 세그먼트 시작 시각 기반 화자 전환 휴리스틱으로 `[화자 N]` 라벨 자동 부여. 기존 수동 라벨은 유지하고 화자 번호 추적에 반영.
