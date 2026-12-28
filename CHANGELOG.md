@@ -6,6 +6,11 @@
 
 ## 2026-11-27
 
+### 한국어 표준 음성 벤치마크 샘플링 체계 구축 (3-BASE-10, closes #30)
+- `src/benchmarkSampling.ts` 신규: 표준 구간 정의(`STANDARD_DURATIONS` 1/5/10/30/60분), 측정 계획 생성(`planBenchmarkSamples`), RTF 계산(`computeRtf`), 모델별 결과 요약·가속 배율(`summarizeBenchmarkResults`), 매니페스트 검증(`validateSampleManifest`).
+- `test/benchmarkSampling.test.ts` 단위 테스트 7개 추가(전체 255개 통과).
+- 실제 표본 음원 확보는 외부 데이터셋 다운로드가 필요한 수동 단계로 유지.
+
 ### 대용량 전사문 청크 분할 삽입 및 렌더링 캐싱 (3-PERF-02, closes #29)
 - `src/chunkedInsert.ts` 신규: 라인 경계 보존 청크 분할(`chunkTranscriptForInsert`), 삽입 계획(`planChunkedInsert`, 짧은 전사문은 지연 0), LRU 방식 마크다운 렌더링 캐시(`RenderCache`).
 - `test/chunkedInsert.test.ts` 단위 테스트 8개 추가(전체 248개 통과).

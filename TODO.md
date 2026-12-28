@@ -399,7 +399,7 @@
 - [~] `3-SEC-01` 음성 녹음 파일 및 전사 데이터 100% 로컬 격리 및 외부 유출 원천 금지 (Zero-Leakage Privacy Policy) → 코드상 `whisperCppCpu.ts` 로컬 실행, `localLlmClient.ts` `isLocalhostEndpoint()` 제한 및 `.gitignore` `samples/` 제외는 적용됨. 콘솔/로그 원문 노출 마스킹 점검은 잔여 확인 대상.
   - 사용자의 실제 음성 녹음 파일 및 텍스트 전사문은 어떠한 경우에도 외부 클라우드, 원격 서버, 외부 분석 도구로 유출/전송되지 않도록 100% 로컬 실행(whisper.cpp 로컬 추론 및 localhost:11434 로컬 LLM)을 강제.
   - 개발, 테스트, 벤치마크 실행 시 실제 대화 내용 원문이 콘솔/터미널/로그 파일에 노출되거나 Git 저장소에 커밋되지 않도록 하는 엄격한 마스킹 및 제외 규칙 영구 유지.
-- [ ] `3-BASE-10` 시간대별(1분, 5분, 10분, 30분, 60분) 외부 공개 한국어 표준 음성 표본 수집 및 벤치마크 샘플링 체계 구축
+- [x] `3-BASE-10` 시간대별(1분, 5분, 10분, 30분, 60분) 외부 공개 한국어 표준 음성 표본 수집 및 벤치마크 샘플링 체계 구축
   - 사내 회의록 등 민감한 개인 음원 보호를 위해, 필요 시 외부 공개 데이터셋(AI Hub 공개 데이터, CC 라이선스 표준 회의 음원, 공공 자유 라이선스 한국어 발화)에서 구간별 표준 표본(1분, 5분, 10분, 30분, 60분)을 확보하여 `samples/standard/`로 체계화.
   - 구간별 오디오 샘플을 바탕으로 `scripts/measure-whisper.ps1`을 실행하여 모델별(base, small, medium, large 등) 처리율, 메모리 사용량, 장시간 환각 발생 지점을 정량적으로 계측·비교.
 - [x] `3-QUAL-01` 한국어-영어 전문용어 및 고유명사 혼용(Code-switching) 환경 대응을 위한 whisper 어휘 프롬프팅(Vocabulary Prompting) 설계 → Wave 2(`FEAT-03`)에서 `VaultSettings.vocabularyPrompt` 설정 추가, 설정 탭 입력 UI 제공 및 `whisper-cli --prompt` 인자 전달 연동 완료(2026-11-26). 프리셋 프로필 관리 GUI는 `3-UX-14`에서 후속 검토.
