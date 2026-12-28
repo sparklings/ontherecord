@@ -5,6 +5,7 @@ import { promises as fsPromises } from "fs";
 export const OTR_DECK_ICON_ID = "otr-record-deck";
 const OTR_DECK_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15v-2"/><path d="M12 17v-6"/><path d="M15 15v-2"/></svg>`;
 import { DEFAULT_VAULT_SETTINGS, normalizeVaultSettings } from "./settings.ts";
+import { maskErrorForLog } from "./logMasking.ts";
 import type { LocalSettings, VaultSettings } from "./settings.ts";
 import { LocalSettingsStore } from "./localSettingsStore.ts";
 import { RecordingWatcher } from "./recordingWatcher.ts";
@@ -1941,7 +1942,7 @@ export default class OnTheRecordPlugin extends Plugin {
 	}
 
 	private reportError(message: string, error: unknown): void {
-		console.error(`[on-the-record] ${message}`, error);
+		console.error(`[on-the-record] ${message}`, maskErrorForLog(error));
 		const detail = error instanceof Error ? error.message : String(error);
 		new Notice(`${message}\n${detail}`, 10_000);
 	}

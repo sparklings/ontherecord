@@ -396,7 +396,7 @@
 #### 8. 음성 데이터 무유출 원칙, 표준 다구간 샘플링 및 한영 혼용(Code-switching) 환경 대응 (SEC, BASE & QUAL)
 > 실제 음성 녹음 파일의 외부 유출을 원천 금지하고, 벤치마크 및 회귀 테스트에 필요한 1분·5분·10분·30분·60분 표준 샘플셋 확보 방안과 한국어 기반 IT/비즈니스 영어 전문용어 혼용 환경에서의 전사 품질 최적화 방안을 정립한다.
 
-- [~] `3-SEC-01` 음성 녹음 파일 및 전사 데이터 100% 로컬 격리 및 외부 유출 원천 금지 (Zero-Leakage Privacy Policy) → 코드상 `whisperCppCpu.ts` 로컬 실행, `localLlmClient.ts` `isLocalhostEndpoint()` 제한 및 `.gitignore` `samples/` 제외는 적용됨. 콘솔/로그 원문 노출 마스킹 점검은 잔여 확인 대상.
+- [x] `3-SEC-01` 음성 녹음 파일 및 전사 데이터 100% 로컬 격리 및 외부 유출 원천 금지 (Zero-Leakage Privacy Policy) → 완료(2026-11-27): `whisperCppCpu.ts` 로컬 실행, `localLlmClient.ts` `isLocalhostEndpoint()` 제한 및 `.gitignore` `samples/` 제외 적용. 잔여 항목이던 콘솔/로그 원문 노출 마스킹 점검 완료 — `src/logMasking.ts`(`maskForLog`·`maskErrorForLog`)를 도입하고 `main.ts` `reportError`의 콘솔 에러 출력을 마스킹하도록 적용(단위 테스트 포함).
   - 사용자의 실제 음성 녹음 파일 및 텍스트 전사문은 어떠한 경우에도 외부 클라우드, 원격 서버, 외부 분석 도구로 유출/전송되지 않도록 100% 로컬 실행(whisper.cpp 로컬 추론 및 localhost:11434 로컬 LLM)을 강제.
   - 개발, 테스트, 벤치마크 실행 시 실제 대화 내용 원문이 콘솔/터미널/로그 파일에 노출되거나 Git 저장소에 커밋되지 않도록 하는 엄격한 마스킹 및 제외 규칙 영구 유지.
 - [x] `3-BASE-10` 시간대별(1분, 5분, 10분, 30분, 60분) 외부 공개 한국어 표준 음성 표본 수집 및 벤치마크 샘플링 체계 구축

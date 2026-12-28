@@ -6,6 +6,12 @@
 
 ## 2026-11-27
 
+### 로컬 격리 잔여 점검: 콘솔/로그 원문 노출 마스킹 (3-SEC-01, closes #32)
+- `src/logMasking.ts` 신규: `maskForLog`(길이 제한·줄바꿈 정규화 마스킹), `maskErrorForLog`(Error message만 마스킹, 그 외 타입명만 노출).
+- `src/main.ts` `reportError`의 콘솔 에러 출력을 `maskErrorForLog`로 마스킹 적용.
+- `test/logMasking.test.ts` 단위 테스트 5개 추가(전체 267개 통과).
+- TODO.md `3-SEC-01` 완료 처리.
+
 ### whisper.cpp CUDA 가속 빌드·추론 인자 및 성능 비교 모듈 (3-GPU-01, closes #31)
 - `src/gpuBenchmark.ts` 신규: `buildCudaBuildArgs`(cuBLAS 빌드 인자), `buildGpuInferenceArgs`(GPU 레이어 오프로드 -ngl 인자), `computeGpuSpeedup`·`summarizeGpuBenchmark`(가속 배율 계산·요약).
 - `test/gpuBenchmark.test.ts` 단위 테스트 7개 추가(전체 262개 통과).
