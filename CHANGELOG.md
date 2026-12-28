@@ -6,6 +6,17 @@
 
 ## 2026-11-27
 
+### Vault 스토리지 최적화 오디오 자동 압축 및 보관 정책 (3-PIPE-08, closes #27)
+- **오디오 압축·보관 순수 모듈 추가 (`src/audioRetention.ts`)**:
+  - `COMPRESSION_PRESETS`: Opus 32kbps(약 95% 절감) / AAC 64kbps 프리셋 정의.
+  - `buildCompressionArgs`: FFmpeg 변환 명령 인자 생성(모노 다운믹스·비디오 제외 포함).
+  - `normalizeCompressionCodec`/`normalizeRetentionPolicy`: 코덱·원본 처리 정책(keep/archive/trash) 정규화.
+  - `planPostCompressionCleanup`: 정책별 원본 정리 동작 계획 산출.
+  - `buildCompressedFileName`: 원본 확장자 → 코덱 확장자 치환.
+- **설정 추가**: `audioCompressionEnabled`(기본 off), `audioCompressionCodec`(opus|aac), `audioRetentionPolicy`(keep|archive|trash) + 검증.
+- **테스트**: `test/audioRetention.test.ts` 8건 추가 (전체 230개 통과).
+- **범위 메모**: 실제 FFmpeg 프로세스 실행·전사 완료 후 자동 변환 트리거 배선은 후속 단계로 유지. 프리셋·명령 인자·정책 로직과 설정 검증은 완료.
+
 ### 오디오 무음 감지(VAD) 및 지능형 사전 트리밍 (3-PIPE-07, closes #26)
 - **VAD 트리밍 순수 모듈 추가 (`src/vadTrimming.ts`)**:
   - `computeFrameRms`: PCM 16bit LE 프레임 RMS(0~1 정규화) 계산.

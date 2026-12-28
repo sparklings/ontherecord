@@ -34,6 +34,10 @@ export interface VaultSettings {
 	// 3-PIPE-07: VAD 기반 무음 사전 트리밍
 	enableVadTrimming: boolean;
 	vadSilenceThresholdDb: number;
+	// 3-PIPE-08: 오디오 자동 압축 및 원본 보관 정책
+	audioCompressionEnabled: boolean;
+	audioCompressionCodec: "opus" | "aac";
+	audioRetentionPolicy: "keep" | "archive" | "trash";
 	// 로컬 LLM 사후 요약 연계 (3-POST-01)
 	enableLocalLlm: boolean;
 	localLlmEndpoint: string;
@@ -81,6 +85,9 @@ export const DEFAULT_VAULT_SETTINGS: VaultSettings = {
 	labelSpeakers: false,
 	enableVadTrimming: false,
 	vadSilenceThresholdDb: -40,
+	audioCompressionEnabled: false,
+	audioCompressionCodec: "opus",
+	audioRetentionPolicy: "keep",
 	enableLocalLlm: false,
 	localLlmEndpoint: "http://localhost:11434",
 	localLlmModel: "qwen2.5:7b",
@@ -222,6 +229,24 @@ export function normalizeVaultSettings(value: unknown): VaultSettings {
 			throw new Error("vadSilenceThresholdDb 설정이 올바르지 않습니다.");
 		}
 		result.vadSilenceThresholdDb = Math.max(-90, Math.min(-6, value.vadSilenceThresholdDb));
+	}
+	if (value.audioCompressionEnabled !== undefined) {
+		if (typeof value.audioCompressionEnabled !== "boolean") {
+			throw new Error("audioCompressionEnabled 설정이 올바르지 않습니다.");
+		}
+		result.audioCompressionEnabled = value.audioCompressionEnabled;
+	}
+	if (value.audioCompressionCodec !== undefined) {
+		if (value.audioCompressionCodec !== "opus" && value.audioCompressionCodec !== "aac") {
+			throw new Error("audioCompressionCodec 설정이 올바르지 않습니다.");
+		}
+		result.audioCompressionCodec = value.audioCompressionCodec;
+	}
+	if (value.audioRetentionPolicy !== undefined) {
+		if (value.audioRetentionPolicy !== "keep" && value.audioRetentionPolicy !== "archive" && value.audioRetentionPolicy !== "trash") {
+			throw new Error("audioRetentionPolicy 설정이 올바르지 않습니다.");
+		}
+		result.audioRetentionPolicy = value.audioRetentionPolicy;
 	}
 	if (value.enableLocalLlm !== undefined) {
 		if (typeof value.enableLocalLlm !== "boolean") {
