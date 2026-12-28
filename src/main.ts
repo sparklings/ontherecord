@@ -32,6 +32,7 @@ import type { AudioEmbedTarget } from "./resultPreviewModal.ts";
 import { applyAudioEmbedInsertion, formatResultMarkdown, hasExistingResult, prioritizeAudioEmbeds, stripCommentMarkersFromNote, wrapResultBlock } from "./resultPreview.ts";
 import type { ExistingResultChoice } from "./resultPreview.ts";
 import type { TranscriptionResult } from "./provider.ts";
+import { appendQuickMarkLine, buildQuickMarkLine } from "./quickMark.ts";
 import type { CpuSmokeTestStage } from "./whisperCppCpu.ts";
 import {
 	calculateNextRecordingSeq,
@@ -370,6 +371,15 @@ export default class OnTheRecordPlugin extends Plugin {
 					}
 				}
 				this.updateFloatingIndicatorVisibility();
+			},
+		});
+
+		this.addCommand({
+			id: "quick-mark-important",
+			name: t("cmd.quickMarkImportant"),
+			hotkeys: [{ modifiers: ["Ctrl", "Shift"], key: "m" }],
+			callback: () => {
+				void this.insertQuickMarkLine();
 			},
 		});
 
@@ -890,6 +900,46 @@ export default class OnTheRecordPlugin extends Plugin {
 		this.updateFloatingIndicatorVisibility();
 		this.refreshSidebarViews();
 		new Notice("녹음이 일시정지되었습니다. ('계속하기'를 누르면 후속 녹음이 이어집니다)");
+	}
+
+	/**
+	 * 녹음 중 퀵 마킹 (3-REC-12): 활성 노트 끝에 현재 경과 시간 타임스탬프가
+	 * 포함된 중요 안건 북마크 행을 즉시 추가하고 에디터 포커스를 이동한다.
+	 */
+	private async insertQuickMarkLine(): Promise<void> {
+		const session = this.sessionManager.getActiveSession();
+		let targetFile: TFile | null = null;
+		if (session?.notePath) {
+			const candidate = this.app.vault.getAbstractFileByPath(session.notePath);
+			if (candidate instanceof TFile) targetFile = candidate;
+		}
+		if (!targetFile) {
+			const activeView = this.app.workspace.getActiveViewOfType(MarkdownView);
+			targetFile = activeView?.file ?? null;
+		}
+		if (!targetFile) {
+			new Notice("퀵 마킹할 Markdown 노트를 먼저 여세요.");
+			return;
+		}
+
+		const startedAt = session?.startedAt ?? Date.now();
+		const elapsedSeconds = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+		const line = buildQuickMarkLine(elapsedSeconds);
+
+		try {
+			await this.app.vault.process(targetFile, (content) => appendQuickMarkLine(content, line));
+			await this.openNoteInMainArea(targetFile);
+			const view = this.app.workspace.getActiveViewOfType(MarkdownView);
+			if (view?.file?.path === targetFile.path && view.editor) {
+				const cursorLine = view.editor.lineCount() - 1;
+				view.editor.setCursor({ line: cursorLine, ch: view.editor.getLine(cursorLine).length });
+				view.editor.scrollIntoView({ from: { line: cursorLine, ch: 0 }, to: { line: cursorLine, ch: 0 } }, true);
+			}
+			new Notice(`중요 안건 마킹: ${line.trimEnd()}`);
+		} catch (error: unknown) {
+			const msg = error instanceof Error ? error.message : String(error);
+			new Notice(`[On the Record] 퀵 마킹 실패: ${msg}`);
+		}
 	}
 
 	private updateSidebarProgress(progress: WorkerProgress | null): void {

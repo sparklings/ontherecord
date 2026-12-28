@@ -6,6 +6,15 @@
 
 ## 2026-11-27
 
+### 녹음 중 단축키 기반 중요 안건 퀵 마킹 및 챕터 북마크 (3-REC-12, closes #21)
+- **순수 퀵 마킹 모듈 추가 (`src/quickMark.ts`)**:
+  - `buildQuickMarkLine(경과초)`: `- [ ] [MM:SS] ★ 중요 안건: ` 형식의 챕터 북마크 행 생성. 1시간 초과 시 `H:MM:SS`, 음수·NaN은 `00:00`으로 폴백(`formatTimestamp` 재사용).
+  - `appendQuickMarkLine(본문, 행)`: 본문 끝 빈 줄을 정리하고 북마크 행을 새 줄로 추가. 빈 본문에서는 행만 반환.
+  - Obsidian API·네트워크 의존 없이 동작하여 에어갭 가드레일 준수.
+- **명령·단축키 등록 (`src/main.ts`)**: `quick-mark-important` 명령을 `Ctrl+Shift+M` 단축키와 함께 등록. `insertQuickMarkLine()`이 활성 녹음 세션 노트(폴백: 현재 마크다운 에디터 파일)를 대상으로 경과 시간을 계산해 북마크 행을 `vault.process`로 추가 후, 노트를 메인 영역에서 열고 커서를 행 끝으로 이동·스크롤, 완료 Notice 표시.
+- **i18n 키 추가 (`src/i18n.ts`)**: `cmd.quickMarkImportant` 키를 인터페이스·en·ko 사전에 동시 등록.
+- **단위 테스트 추가 (`test/quickMark.test.ts`)**: MM:SS/H:MM:SS 포맷, 음수·NaN 폴백, 접두사·접미사 사양 준수, 본문 끝 공백 정리, 빈 본문 처리 등 7개 케이스.
+
 ### 회의 유형별 LLM 요약 템플릿 프리셋 및 커스텀 템플릿 빌더 (3-POST-02, closes #20)
 - **순수 템플릿 모듈 추가 (`src/summaryTemplates.ts`)**:
   - 내장 프리셋 5종(기본 회의 요약 + 회의 유형별 4종: 데일리 스크럼/스프린트, 1:1 면담, 고객 인터뷰/CS, 전략/경영 회의)을 마크다운 섹션 구조 systemPrompt로 내장. 모든 프리셋에 날조 방지 규칙 포함.

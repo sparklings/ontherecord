@@ -8,6 +8,7 @@ export interface TranslationDict {
 	"cmd.stopRecording": string;
 	"cmd.createMeetingAndRecord": string;
 	"cmd.toggleRecording": string;
+	"cmd.quickMarkImportant": string;
 	"cmd.openSidebarPanel": string;
 	"cmd.selectAudioFile": string;
 	"cmd.previewSampleResult": string;
@@ -136,6 +137,7 @@ export const translations: Record<SupportedLocale, TranslationDict> = {
 		"cmd.stopRecording": "Stop voice recording",
 		"cmd.createMeetingAndRecord": "Create new meeting note and start voice recording",
 		"cmd.toggleRecording": "Toggle pause / resume voice recording",
+		"cmd.quickMarkImportant": "Quick-mark important agenda item with timestamp",
 		"cmd.openSidebarPanel": "Open meeting notes sidebar panel",
 		"cmd.selectAudioFile": "Select audio file to transcribe",
 		"cmd.previewSampleResult": "Preview sample transcription",
@@ -251,6 +253,7 @@ export const translations: Record<SupportedLocale, TranslationDict> = {
 		"cmd.stopRecording": "음성 녹음 중지",
 		"cmd.createMeetingAndRecord": "새 회의록 작성 및 음성 녹음 시작 (원클릭)",
 		"cmd.toggleRecording": "음성 녹음 일시정지 / 계속하기 토글",
+		"cmd.quickMarkImportant": "중요 안건 타임스탬프 퀵 마킹",
 		"cmd.openSidebarPanel": "오른쪽 사이드바 회의록 제어 패널 열기",
 		"cmd.selectAudioFile": "전사할 오디오 파일 선택",
 		"cmd.previewSampleResult": "샘플 전사 결과 미리보기 시험",
