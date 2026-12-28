@@ -6,6 +6,17 @@
 
 ## 2026-11-27
 
+### 설정 탭 자가 진단 도구 및 익명 진단 리포트 생성기 (3-UX-16, closes #19)
+- **순수 자가 진단 모듈 추가 (`src/selfDiagnostics.ts`)**:
+  - FFmpeg 실행 파일, whisper-cli 런타임 실행 파일, 모델 파일(비어있지 않음), 디스크 여유 공간 2GB(`MIN_FREE_DISK_BYTES`) 4개 점검을 1-클릭으로 수행하는 `runSelfDiagnostics` 제공.
+  - `maskPath`로 절대 경로를 마스킹(파일명 끝 4자리만 유지)하고, `serializeDiagnosticReport`가 OS/CPU/메모리/Obsidian/플러그인 버전과 점검 결과만 담은 개인정보·대화 내용 100% 마스킹 리포트를 생성.
+  - 여유 공간 조회 불가(모바일/원격 볼트) 시 WARN + 사유 표기로 폴백.
+- **설정 탭 진단 패널 연결 (`src/settingsTab.ts`)**:
+  - 도구 준비 상태 배너 하단에 `자가 진단` 패널 추가: `자가 진단 실행` 버튼으로 점검별 PASS/FAIL/WARN 행과 종합 결과 렌더링, `진단 리포트 복사` 버튼으로 마스킹 리포트 클립보드 복사.
+  - 볼트 여유 공간은 `FileSystemAdapter.statfs`로 조회하며, 미지원 환경에서는 점검 생략 사유를 표기.
+- **i18n 키 추가 (`src/i18n.ts`)**: `settings.diag.*` 8개 키를 인터페이스·en·ko 사전에 동시 등록.
+- **단위 테스트 추가 (`test/selfDiagnostics.test.ts`)**: 경로 미설정 시 FAIL, 전체 설정 시 PASS, 빈 모델 파일 FAIL, 디스크 부족 FAIL/조회 불가 WARN, maskPath 마스킹, 리포트에 절대 경로·사용자 이름 미포함, 종합 결과, 환경 필드 수집 등 8개 케이스.
+
 ### 에어갭(Air-Gapped) 망분리 네트워크 차단 가드레일 테스트 (3-SEC-02, closes #18)
 - **에어갭 가드레일 단위 테스트 추가 (`test/airGapGuardrail.test.ts`)**:
   - `src/` 전체 소스 정적 스캔: 하드코딩된 외부 http(s) 엔드포인트가 화이트리스트(SVG xmlns, 사용자 실행형 모델 다운로드 URL, localhost 기본 엔드포인트) 외 0건임을 자동 검증.

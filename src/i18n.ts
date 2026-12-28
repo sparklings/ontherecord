@@ -50,6 +50,15 @@ export interface TranslationDict {
 	"settings.readiness.title": string;
 	"settings.readiness.autoDetect": string;
 	"settings.readiness.testRun": string;
+
+	// Settings UI - Self-Diagnostics (3-UX-16)
+	"settings.diag.heading": string;
+	"settings.diag.run": string;
+	"settings.diag.copyReport": string;
+	"settings.diag.copied": string;
+	"settings.diag.copyFailed": string;
+	"settings.diag.overallPass": string;
+	"settings.diag.overallFail": string;
 	"settings.scope.local": string;
 	"settings.scope.vault": string;
 
@@ -154,6 +163,13 @@ export const translations: Record<SupportedLocale, TranslationDict> = {
 		"settings.readiness.title": "Tool Readiness",
 		"settings.readiness.autoDetect": "Auto-detect Tools",
 		"settings.readiness.testRun": "Test Run",
+		"settings.diag.heading": "Self-Diagnostics",
+		"settings.diag.run": "Run Diagnostics",
+		"settings.diag.copyReport": "Copy Diagnostic Report",
+		"settings.diag.copied": "Diagnostic report copied to clipboard.",
+		"settings.diag.copyFailed": "Failed to copy the diagnostic report.",
+		"settings.diag.overallPass": "All checks passed",
+		"settings.diag.overallFail": "Issues found — see report",
 		"settings.scope.local": "This PC only",
 		"settings.scope.vault": "Vault Synced",
 
@@ -252,6 +268,13 @@ export const translations: Record<SupportedLocale, TranslationDict> = {
 		"settings.readiness.title": "도구 준비 상태",
 		"settings.readiness.autoDetect": "도구 자동 검색",
 		"settings.readiness.testRun": "시험 전사 실행",
+		"settings.diag.heading": "자가 진단",
+		"settings.diag.run": "자가 진단 실행",
+		"settings.diag.copyReport": "진단 리포트 복사",
+		"settings.diag.copied": "진단 리포트가 클립보드에 복사되었습니다.",
+		"settings.diag.copyFailed": "진단 리포트 복사에 실패했습니다.",
+		"settings.diag.overallPass": "모든 점검 통과",
+		"settings.diag.overallFail": "문제 발견 — 리포트 참조",
 		"settings.scope.local": "이 PC 전용",
 		"settings.scope.vault": "Vault 동기화",
 

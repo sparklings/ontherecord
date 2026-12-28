@@ -3,6 +3,14 @@ import type { App, Plugin } from "obsidian";
 import type { LocalSettings, VaultSettings } from "./settings.ts";
 import { SUPPORTED_MODELS, checkModelFileInstalled, buildModelDownloadCommand } from "./modelCatalog.ts";
 import { t } from "./i18n.ts";
+import {
+	runSelfDiagnostics,
+	buildDiagnosticReport,
+	serializeDiagnosticReport,
+	collectEnvironment,
+	type DiagnosticCheck,
+	type DiagnosticReport,
+} from "./selfDiagnostics.ts";
 import * as fs from "fs";
 
 function checkPathExists(filePath: string): { exists: boolean; sizeBytes?: number } {
@@ -46,6 +54,7 @@ function openLocalFilePicker(accept: string, onSelected: (filePath: string) => v
 /* eslint obsidianmd/settings-tab/prefer-setting-definitions: off -- Retain compatibility with minAppVersion 1.7.2. */
 export class OnTheRecordSettingTab extends PluginSettingTab {
 	private activeTab: "transcription" | "workflow" = "transcription";
+	private cachedFreeDiskBytes: number | null = null;
 
 	constructor(
 		app: App,
@@ -274,6 +283,117 @@ export class OnTheRecordSettingTab extends PluginSettingTab {
 	/**
 	 * 탭 2: 음성 전사 모델 및 런타임 설정 (필수 도구 경로 최상단 배치 및 한국어 정리)
 	 */
+	/** 볼트 기준 여유 디스크 공간(bytes)을 조회한다. 조회 불가 시 null을 반환한다. */
+	private getVaultFreeDiskBytes(): number | null {
+		try {
+			const adapter = (this.app.vault.adapter as unknown as {
+				statfs?: (path: string) => Promise<{ avail: number }>;
+			});
+			if (typeof adapter.statfs !== "function") return null;
+			// 동기식 렌더링을 위해 Promise 결과를 기다리지 않고, 호출 시점에는 비동기로 조회 후 캐싱한다.
+			return this.cachedFreeDiskBytes;
+		} catch {
+			return null;
+		}
+	}
+
+	private async refreshVaultFreeDiskBytes(): Promise<void> {
+		try {
+			const adapter = (this.app.vault.adapter as unknown as {
+				statfs?: (path: string) => Promise<{ avail: number }>;
+			});
+			if (typeof adapter.statfs !== "function") return;
+			const stat = await adapter.statfs("/");
+			this.cachedFreeDiskBytes = stat.avail;
+		} catch {
+			this.cachedFreeDiskBytes = null;
+		}
+	}
+
+	private renderDiagnosticsPanel(containerEl: HTMLElement, localSettings: LocalSettings | null): void {
+		const panel = containerEl.createDiv({ cls: "otr-diagnostics-panel" });
+		const heading = panel.createDiv({ cls: "otr-diagnostics-heading", text: t("settings.diag.heading") });
+		const headingIcon = heading.createSpan({ cls: "otr-inline-icon" });
+		setIcon(headingIcon, "stethoscope");
+		heading.prepend(headingIcon);
+
+		const resultsContainer = panel.createDiv({ cls: "otr-diagnostics-results" });
+		let lastReport: DiagnosticReport | null = null;
+
+		const runBtn = panel.createEl("button", {
+			cls: "otr-tool-action-btn",
+			text: t("settings.diag.run"),
+		});
+		const diagIcon = runBtn.createSpan({ cls: "otr-inline-icon" });
+		setIcon(diagIcon, "activity");
+		runBtn.prepend(diagIcon);
+
+		const copyBtn = panel.createEl("button", {
+			cls: "otr-tool-action-btn",
+			text: t("settings.diag.copyReport"),
+		});
+		const copyIcon = copyBtn.createSpan({ cls: "otr-inline-icon" });
+		setIcon(copyIcon, "copy");
+		copyBtn.prepend(copyIcon);
+		copyBtn.disabled = true;
+
+		runBtn.onclick = () => {
+			void this.refreshVaultFreeDiskBytes().then(() => {
+				const environment = collectEnvironment(
+					(this.app.vault as unknown as { appVersion?: string }).appVersion ?? "unknown",
+					(this as unknown as { manifest?: { version?: string } }).manifest?.version ?? "unknown",
+				);
+				const checks: DiagnosticCheck[] = runSelfDiagnostics({
+					ffmpegPath: localSettings?.ffmpegPath ?? "",
+					runtimePath: localSettings?.runtimePath ?? "",
+					modelPath: localSettings?.modelPath ?? "",
+					environment,
+					freeDiskBytes: this.getVaultFreeDiskBytes(),
+					diskCheckSkippedReason: "이 볼트에서는 여유 공간 조회를 지원하지 않습니다.",
+				});
+				lastReport = buildDiagnosticReport(
+					{
+						ffmpegPath: localSettings?.ffmpegPath ?? "",
+						runtimePath: localSettings?.runtimePath ?? "",
+						modelPath: localSettings?.modelPath ?? "",
+						environment,
+						freeDiskBytes: this.getVaultFreeDiskBytes(),
+						diskCheckSkippedReason: "이 볼트에서는 여유 공간 조회를 지원하지 않습니다.",
+					},
+					checks,
+				);
+				copyBtn.disabled = false;
+
+				resultsContainer.empty();
+				const overall = resultsContainer.createDiv({
+					cls: `otr-diagnostics-overall ${lastReport.overall === "pass" ? "is-pass" : "is-fail"}`,
+					text: lastReport.overall === "pass" ? t("settings.diag.overallPass") : t("settings.diag.overallFail"),
+				});
+				const overallIcon = overall.createSpan({ cls: "otr-inline-icon" });
+				setIcon(overallIcon, lastReport.overall === "pass" ? "check-circle" : "x-circle");
+				overall.prepend(overallIcon);
+
+				for (const check of lastReport.checks) {
+					const row = resultsContainer.createDiv({ cls: `otr-diagnostics-row is-${check.status}` });
+					const rowIcon = row.createSpan({ cls: "otr-inline-icon" });
+					setIcon(rowIcon, check.status === "pass" ? "check" : check.status === "warn" ? "alert-triangle" : "x");
+					row.prepend(rowIcon);
+					row.createSpan({ text: check.label, cls: "otr-diagnostics-label" });
+					row.createSpan({ text: check.detail, cls: "otr-diagnostics-detail" });
+				}
+			});
+		};
+
+		copyBtn.onclick = () => {
+			if (!lastReport) return;
+			const text = serializeDiagnosticReport(lastReport);
+			void navigator.clipboard
+				.writeText(text)
+				.then(() => new Notice(t("settings.diag.copied")))
+				.catch(() => new Notice(t("settings.diag.copyFailed")));
+		};
+	}
+
 	private renderTranscriptionTab(containerEl: HTMLElement, vaultSettings: VaultSettings, localSettings: LocalSettings | null): void {
 		// 1. 도구 준비 상태 배너 + 즉시 진단/자동 검색 버튼 (최상단)
 		const readinessBanner = containerEl.createDiv({ cls: "otr-readiness-banner" });
@@ -312,6 +432,9 @@ export class OnTheRecordSettingTab extends PluginSettingTab {
 		setIcon(playIcon, "play");
 		testBtn.prepend(playIcon);
 		testBtn.onclick = () => this.testCpuSetup();
+
+		// 1-b. 자가 진단 패널 (3-UX-16): 1클릭 점검 + 개인정보 마스킹 리포트 복사
+		this.renderDiagnosticsPanel(readinessBanner, localSettings);
 
 		// 2. 기기 전사 도구 경로 3종 (최상단 배치하여 스크롤 없이 즉시 설정 가능)
 		renderScopeHeading(containerEl, t("settings.tools.heading"), "local");

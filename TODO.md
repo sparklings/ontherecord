@@ -445,7 +445,7 @@
 - [x] `3-SEC-02` 100% 에어갭(Air-Gapped) 망분리 오프라인 무전송 검증 및 네트워크 차단 가드레일 (`NFR-04`)
   - 국가 기관, 금융, 방산, 의료 등 망분리 보안 환경을 위한 가드레일 단위 테스트 체계 구축.
   - 플러그인 소스코드 내 모든 외부 엔드포인트 네트워크 호출 0건 유지 및 `localhost / 127.0.0.1` 이외의 IP 접근 시 원천 차단하는 에어갭 보안 준수.
-- [ ] `3-UX-16` 설정 탭 내 자가 진단(Self-Diagnostics) 도구 및 원클릭 문제해결 진단 리포트 생성기 (`NFR-05`)
+- [x] `3-UX-16` 설정 탭 내 자가 진단(Self-Diagnostics) 도구 및 원클릭 문제해결 진단 리포트 생성기 (`NFR-05`)
   - 사용자 환경(FFmpeg 실행 가능 여부, whisper.cpp 런타임 권한, 디스크 여유 공간 2GB 확보 여부)을 1-클릭으로 자동 점검하는 자가 진단 패널 제공.
   - 문제 발생 시 개발자에게 전달할 수 있도록 개인정보 및 대화 내용을 100% 마스킹한 익명 진단 로그(OS, CPU/GPU, 모델, 에러 스택) 복사 버튼 구현.
 - [x] `3-PROD-03` Obsidian 커뮤니티 플러그인 공식 심사 가이드라인 100% 지속 준수 (`NFR-06`) → Wave 4(2026-11-26)에서 `eslint src/` 오류 34건 전체 해소(0 errors 달성: `no-static-styles-assignment`, `no-unsafe-*`, `prefer-create-el`, `prefer-window-timers`, `prefer-get-language`). `localLlmClient.ts`의 `fetch` 경고 및 한국어 내 영문 대소문자 `sentence-case` 경고는 Node.js 테스트 호환 및 고유명사 표기 사유로 추적 유지.
