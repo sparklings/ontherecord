@@ -6,6 +6,11 @@
 
 ## 2026-11-27
 
+### whisper.cpp CUDA 가속 빌드·추론 인자 및 성능 비교 모듈 (3-GPU-01, closes #31)
+- `src/gpuBenchmark.ts` 신규: `buildCudaBuildArgs`(cuBLAS 빌드 인자), `buildGpuInferenceArgs`(GPU 레이어 오프로드 -ngl 인자), `computeGpuSpeedup`·`summarizeGpuBenchmark`(가속 배율 계산·요약).
+- `test/gpuBenchmark.test.ts` 단위 테스트 7개 추가(전체 262개 통과).
+- GTX 1650 Ti·CUDA 13.0 실측은 `scripts/measure-whisper.ps1` 실행으로 수행하며 결과를 본 모듈로 요약.
+
 ### 한국어 표준 음성 벤치마크 샘플링 체계 구축 (3-BASE-10, closes #30)
 - `src/benchmarkSampling.ts` 신규: 표준 구간 정의(`STANDARD_DURATIONS` 1/5/10/30/60분), 측정 계획 생성(`planBenchmarkSamples`), RTF 계산(`computeRtf`), 모델별 결과 요약·가속 배율(`summarizeBenchmarkResults`), 매니페스트 검증(`validateSampleManifest`).
 - `test/benchmarkSampling.test.ts` 단위 테스트 7개 추가(전체 255개 통과).
