@@ -6,6 +6,16 @@
 
 ## 2026-11-27
 
+### 전사문 다중 포맷(SRT/VTT/TXT/CSV) 내보내기 및 클립보드 복사 (3-UX-15, closes #17)
+- **순수 직렬화 모듈 추가 (`src/transcriptExport.ts`)**:
+  - 세그먼트 기반 전사문을 자막 표준 `SRT`(`HH:MM:SS,mmm` 큐, 종==시작 시 최소 2초 보정), `VTT`(`WEBVTT` 헤더, `.` 밀리초 구분), 순수 텍스트(`TXT`, 세그먼트 부재 시 원문 폴백), 타임스탬프 스프레드시트(`CSV`, RFC4180 이스케이프, 헤더 `start_time,end_time,start_seconds,end_seconds,text`)로 직렬화.
+  - `serializeTranscript(format, segments, fallbackText)`, `exportFileName(baseName, format)`(파일명 금지 문자 `\/:*?"<>|` 치환) 제공.
+- **결과 미리보기 모달 내보내기 UI 연결 (`src/resultPreviewModal.ts`)**:
+  - 헤더 옵션 영역에 포맷 선택 드롭다운(SRT/VTT/TXT/CSV) + `포맷 복사`(클립보드) + `파일 내보내기`(볼트 저장) 버튼 추가.
+  - 편집된 세그먼트(`editableSegments`)를 기준으로 내보내며, 세그먼트가 없으면 원문 텍스트를 폴백으로 사용.
+  - 파일 저장은 BOM 없는 UTF-8 `createBinary`로 수행(SRT/VTT의 BOM 자막 인식 실패 방지), 중복 파일명은 `-N` 접미사로 자동 해소.
+- **단위 테스트 추가 (`test/transcriptExport.test.ts`)**: SRT/VTT 타임스탬프·큐 형식, TXT 폴백, CSV 이스케이프·헤더, 파일명 새니타이징 등 7개 케이스.
+
 ### GitHub Wiki 링크 표준화 및 원격 동기화
 - **GitHub Wiki(Gollum) 링크 구문 호환성 결함 해결 (`docs/wiki/_Sidebar.md`, `docs/wiki/Home.md`)**:
   - Obsidian 링크 문법(`[[파일명|표시명]]`)과 GitHub Wiki Gollum 엔진의 문법(`[[표시명|파일명]]`) 역전 현상으로 인해 위키 사이드바 및 대문의 모든 링크가 '존재하지 않는 페이지(`class="internal absent"` / 404)'로 누락되던 결함 원천 해결.

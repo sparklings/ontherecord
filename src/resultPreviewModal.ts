@@ -4,6 +4,12 @@ import type { TranscriptionResult, TranscriptionSegment } from "./provider.ts";
 import { formatResultMarkdown, formatTimestamp } from "./resultPreview.ts";
 import type { ExistingResultChoice } from "./resultPreview.ts";
 import { syncAudioPlayback } from "./audioPlaybackSync.ts";
+import {
+	TRANSCRIPT_EXPORT_FORMATS,
+	exportFileName,
+	serializeTranscript,
+} from "./transcriptExport.ts";
+import type { TranscriptExportFormat } from "./transcriptExport.ts";
 
 export interface ApprovedResult {
 	markdown: string;
@@ -158,6 +164,37 @@ export class ResultPreviewModal extends Modal {
 			},
 			{ includeTimestamps: this.includeTimestamps },
 		);
+	}
+
+	private buildExportContent(format: TranscriptExportFormat): string {
+		return serializeTranscript(format, this.editableSegments, this.result.text);
+	}
+
+	private async writeExportFile(format: TranscriptExportFormat): Promise<string> {
+		const content = this.buildExportContent(format);
+		if (content.trim().length === 0) throw new Error("내보낼 전사 내용이 없습니다.");
+		const baseName = this.audioFile ? this.audioFile.basename : this.targetName;
+		const fileName = exportFileName(baseName, format);
+		const path = await this.resolveUniquePath(fileName);
+		// BOM 없는 UTF-8: SRT/VTT는 BOM이 일부 플레이어에서 자막 인식 실패를 유발
+		const bytes = new TextEncoder().encode(content.endsWith("\n") ? content : `${content}\n`);
+		await this.app.vault.createBinary(path, bytes.buffer);
+		return path;
+	}
+
+	private async resolveUniquePath(fileName: string): Promise<string> {
+		const adapter = this.app.vault.adapter;
+		const root = (this.app.vault as unknown as { configDir?: string }).configDir ?? "";
+		let candidate = root ? `${root}/${fileName}` : fileName;
+		let index = 1;
+		while (await adapter.exists(candidate)) {
+			const dot = fileName.lastIndexOf(".");
+			const stem = dot > 0 ? fileName.slice(0, dot) : fileName;
+			const ext = dot > 0 ? fileName.slice(dot) : "";
+			candidate = root ? `${root}/${stem}-${index}${ext}` : `${stem}-${index}${ext}`;
+			index += 1;
+		}
+		return candidate;
 	}
 
 	private renderAudioSyncBar(containerEl: HTMLElement): void {
@@ -334,6 +371,41 @@ export class ResultPreviewModal extends Modal {
 		copyRawBtn.onclick = async () => {
 			await navigator.clipboard.writeText(this.buildCurrentMarkdown());
 			new Notice("전사 내용을 클립보드에 복사했습니다.");
+		};
+
+		// 다중 포맷 내보내기 (SRT/VTT/TXT/CSV) 및 포맷별 클립보드 복사
+		const exportSelect = optionsRight.createEl("select", {
+			cls: "otr-export-format-select",
+			title: "내보내기 포맷 선택",
+		});
+		for (const format of TRANSCRIPT_EXPORT_FORMATS) {
+			exportSelect.createEl("option", { value: format, text: format.toUpperCase() });
+		}
+
+		const exportCopyBtn = optionsRight.createEl("button", {
+			cls: "otr-segment-option-btn",
+			text: "포맷 복사",
+			title: "선택한 포맷의 전사문을 클립보드에 복사",
+		});
+		exportCopyBtn.onclick = async () => {
+			const format = exportSelect.value as TranscriptExportFormat;
+			await navigator.clipboard.writeText(this.buildExportContent(format));
+			new Notice(`${format.toUpperCase()} 형식을 클립보드에 복사했습니다.`);
+		};
+
+		const exportFileBtn = optionsRight.createEl("button", {
+			cls: "otr-segment-option-btn",
+			text: "파일 내보내기",
+			title: "선택한 포맷으로 노트 폴더에 파일 저장",
+		});
+		exportFileBtn.onclick = async () => {
+			const format = exportSelect.value as TranscriptExportFormat;
+			try {
+				const path = await this.writeExportFile(format);
+				new Notice(`${path} 저장 완료`);
+			} catch (error) {
+				new Notice(`내보내기 실패: ${error instanceof Error ? error.message : String(error)}`);
+			}
 		};
 
 		optionsRight.createSpan({
