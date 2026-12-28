@@ -44,6 +44,15 @@ export interface TranscriptionQueueWorkerOptions {
 	onItemCompleted?: (item: QueuedRecording, result: TranscriptionResult) => Promise<void> | void;
 	onItemError?: (item: QueuedRecording, error: unknown) => void;
 	onStateChange?: (state: WorkerState) => void;
+	/** 3-REL-01: 전사 성공 시 호출 — 체크포인트 저장 등 크래시 회복용 훅 */
+	onTranscriptionCompleted?: (
+		audioFullPath: string,
+		modelId: string,
+		language: string,
+		result: TranscriptionResult,
+	) => Promise<void> | void;
+	/** 3-REL-01: 전사 종료(성공/실패/취소) 후 호출 — 체크포인트 정리용 훅 */
+	onTranscriptionSettled?: (audioFullPath: string) => Promise<void> | void;
 }
 
 export function formatStatusBarProgress(progress: WorkerProgress | null): string {
@@ -61,6 +70,13 @@ export class TranscriptionQueueWorker {
 	private readonly onItemCompleted?: (item: QueuedRecording, result: TranscriptionResult) => Promise<void> | void;
 	private readonly onItemError?: (item: QueuedRecording, error: unknown) => void;
 	private readonly onStateChange?: (state: WorkerState) => void;
+	private readonly onTranscriptionCompleted?: (
+		audioFullPath: string,
+		modelId: string,
+		language: string,
+		result: TranscriptionResult,
+	) => Promise<void> | void;
+	private readonly onTranscriptionSettled?: (audioFullPath: string) => Promise<void> | void;
 
 	private state: WorkerState = "idle";
 	private currentProgress: WorkerProgress | null = null;
@@ -76,6 +92,8 @@ export class TranscriptionQueueWorker {
 		this.onItemCompleted = options.onItemCompleted;
 		this.onItemError = options.onItemError;
 		this.onStateChange = options.onStateChange;
+		this.onTranscriptionCompleted = options.onTranscriptionCompleted;
+		this.onTranscriptionSettled = options.onTranscriptionSettled;
 	}
 
 	getState(): WorkerState {
@@ -203,6 +221,15 @@ export class TranscriptionQueueWorker {
 				return;
 			}
 
+			// 3-REL-01: 전사 성공 — 체크포인트 저장 훅 (실패해도 전사 결과에는 영향 없음)
+			if (this.onTranscriptionCompleted) {
+				try {
+					await this.onTranscriptionCompleted(fullPath, localSettings.modelPath, vaultSettings.language, result);
+				} catch {
+					// 체크포인트 저장은 best-effort
+				}
+			}
+
 			this.queue.update(item.filePath, { status: "completed" });
 			this.setProgress(null);
 
@@ -219,6 +246,14 @@ export class TranscriptionQueueWorker {
 		} finally {
 			this.activeAbortController = null;
 			this.setProgress(null);
+			// 3-REL-01: 전사 종료 후 체크포인트 정리 훅 (best-effort)
+			if (this.onTranscriptionSettled) {
+				try {
+					await this.onTranscriptionSettled(fullPath);
+				} catch {
+					// 정리는 best-effort
+				}
+			}
 		}
 	}
 }

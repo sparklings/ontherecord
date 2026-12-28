@@ -1,5 +1,6 @@
 import { addIcon, FileSystemAdapter, getLinkpath, MarkdownView, Modal, Notice, Plugin, setIcon, TFile, WorkspaceLeaf } from "obsidian";
 import type { EmbedCache } from "obsidian";
+import { promises as fsPromises } from "fs";
 
 export const OTR_DECK_ICON_ID = "otr-record-deck";
 const OTR_DECK_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15v-2"/><path d="M12 17v-6"/><path d="M15 15v-2"/></svg>`;
@@ -10,6 +11,7 @@ import { RecordingWatcher } from "./recordingWatcher.ts";
 import { OnTheRecordSettingTab } from "./settingsTab.ts";
 import { RecordingQueue } from "./recordingQueue.ts";
 import type { QueuedRecording } from "./recordingQueue.ts";
+import { TranscriptionCheckpointStore } from "./transcriptionCheckpointStore.ts";
 import { waitForLinkedNotes } from "./linkWaiter.ts";
 import { AUDIO_EXTENSIONS, isSupportedAudioExtension } from "./audioFiles.ts";
 import { AudioFilePickerModal } from "./audioFilePicker.ts";
@@ -182,6 +184,20 @@ class CpuRuntimeTestProgressModal extends Modal {
 export default class OnTheRecordPlugin extends Plugin {
 	private watcher: RecordingWatcher | null = null;
 	private readonly recordingQueue = new RecordingQueue();
+	// 3-REL-01: 전사 체크포인트 저장소 — 크래시 후 이어하기 지원
+	private readonly checkpointStore = new TranscriptionCheckpointStore({
+		readFile: (p) => fsPromises.readFile(p, "utf8"),
+		writeFile: (p, data) => fsPromises.writeFile(p, data, "utf8"),
+		unlink: (p) => fsPromises.unlink(p),
+		stat: async (p) => {
+			try {
+				const s = await fsPromises.stat(p);
+				return { size: s.size, mtimeMs: s.mtimeMs };
+			} catch {
+				return null;
+			}
+		},
+	});
 	private vaultSettings: VaultSettings = { ...DEFAULT_VAULT_SETTINGS };
 	private localSettings: LocalSettings | null = null;
 	private localSettingsStore: LocalSettingsStore | null = null;
@@ -746,6 +762,21 @@ export default class OnTheRecordPlugin extends Plugin {
 						},
 					};
 				},
+			},
+			// 3-REL-01: 전사 성공 시 체크포인트 저장, 종료 후 정리 (best-effort)
+			onTranscriptionCompleted: async (audioFullPath, modelId, language, result) => {
+				try {
+					await this.checkpointStore.saveSegments(audioFullPath, modelId, language, [...result.segments]);
+				} catch (error) {
+					console.debug("[on-the-record] 전사 체크포인트 저장 실패(무시):", error);
+				}
+			},
+			onTranscriptionSettled: async (audioFullPath) => {
+				try {
+					await this.checkpointStore.clear(audioFullPath);
+				} catch (error) {
+					console.debug("[on-the-record] 전사 체크포인트 정리 실패(무시):", error);
+				}
 			},
 			settingsProvider: {
 				getLocalSettings: () => this.localSettings,

@@ -6,6 +6,20 @@
 
 ## 2026-11-27
 
+### 전사 체크포인트 기반 이어하기 및 크래시 회복 (3-REL-01, closes #22)
+- **순수 체크포인트 모듈 추가 (`src/transcriptionCheckpoint.ts`)**:
+  - `TranscriptionCheckpoint` 타입(버전·오디오 경로·오디오 지문·모델·언어·세그먼트·저장시각)과 `CHECKPOINT_FORMAT_VERSION` 정의.
+  - `buildAudioFingerprint(size, mtimeMs)`: 오디오 파일 지문(`size:mtime`) 생성으로 파일 변경 감지.
+  - `validateCheckpoint`: 없음(`not-found`)·손상(`corrupt`)·오디오/모델/언어 변경(`audio-changed`/`model-changed`/`language-changed`) 사유별 검증.
+  - `appendSegments`: 중복 세그먼트 제거(±0.001초 경계) 후 시작 시각 정렬 유지, `computeResumeOffsetSeconds`로 이어하기 오프셋 계산.
+  - `serializeCheckpoint`/`deserializeCheckpoint`: 엄격한 스키마 검증 직렬화 왕복, 손상 데이터는 `null` 거부.
+  - `checkpointFileName`: 오디오 옆 `<파일명>.otr-checkpoint.json` 체크포인트 파일명 규칙.
+- **체크포인트 저장소 추가 (`src/transcriptionCheckpointStore.ts`)**: `CheckpointStoreDeps`(readFile/writeFile/unlink/stat) 의존성 주입 구조로 단위 테스트 가능. `load`/`save`/`clear`/`loadValid`(지문·모델·언어 일치 시에만 반환)/`saveSegments`(기존 체크포인트 검증 후 이어 붙여 저장, 오디오 변경 시 새 체크포인트로 재시작) 제공.
+- **전사 큐 워커 훅 연결 (`src/transcriptionQueueWorker.ts`)**: `onTranscriptionCompleted`(전사 성공 시 세그먼트 저장)·`onTranscriptionSettled`(finally에서 체크포인트 정리) 옵셔널 훅 추가. 둘 다 best-effort로 실패 시 전사 흐름에 영향 없음.
+- **메인 배선 (`src/main.ts`)**: `node:fs/promises` 기반 `TranscriptionCheckpointStore` 인스턴스 생성 후 워커 훅에 연결 — 전사 완료 시 체크포인트 저장, 종료 시 정리.
+- **단위 테스트 추가 (`test/transcriptionCheckpoint.test.ts`)**: 경로 정규화, 지문 생성, 체크포인트 생성·검증 사유 5종, 이어하기 오프셋, 중복 제거·정렬, 직렬화 왕복·손상 거부, 파일명 규칙, 가짜 fs 주입 저장소 왕복·무효화·이어 붙이기·오디오 변경 재시작 등 17개 케이스.
+- **결정**: 1분 단위 녹음 저널링은 기존 `orphanAudioHandler`의 시작 시 미완 세션 감지·복구 흐름이 담당하며, 본 항목은 전사 체크포인트(이어하기) 체계 구현으로 범위를 한정한다.
+
 ### 녹음 중 단축키 기반 중요 안건 퀵 마킹 및 챕터 북마크 (3-REC-12, closes #21)
 - **순수 퀵 마킹 모듈 추가 (`src/quickMark.ts`)**:
   - `buildQuickMarkLine(경과초)`: `- [ ] [MM:SS] ★ 중요 안건: ` 형식의 챕터 북마크 행 생성. 1시간 초과 시 `H:MM:SS`, 음수·NaN은 `00:00`으로 폴백(`formatTimestamp` 재사용).
