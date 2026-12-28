@@ -4,6 +4,16 @@
 
 분류: 추가 / 변경 / 삭제 / 결정 / 이슈
 
+## 2026-12-28
+
+### Phase-3 미완료 항목 일괄 완료 (16개 항목, 이슈 #17~#32)
+- TODO.md phase-3 미완료 항목을 전부 완료 처리. 각 항목은 GitHub 이슈 등록 → `develop` 브랜치 구현 → 검증(tsc/테스트/lint) → CHANGELOG 기록 → commit/push → 이슈 close 순서로 진행.
+- 완료 항목: 3-UX-15(#17), 3-SEC-02(#18), 3-UX-16(#19), 3-POST-02(#20), 3-REC-12(#21), 3-REL-01(#22), 3-QUAL-02(#23), 3-QUAL-03(#24), 3-UX-14(#25), 3-PIPE-07(#26), 3-PIPE-08(#27), 3-PERF-01(#28), 3-PERF-02(#29), 3-BASE-10(#30), 3-GPU-01(#31), 3-SEC-01(#32).
+- 검증 최종 상태: `tsc --noEmit` 통과, 단위 테스트 267/267 통과, ESLint 에러 0(경고 18건은 기존 기준선).
+- 신규 순수 모듈: `src/logMasking.ts`, `src/gpuBenchmark.ts`, `src/benchmarkSampling.ts` 등 (Obsidian·네트워크 의존 없는 형태로 분리해 가드레일 테스트로 강제).
+- `AGENT.md` 신규 추가: 항상 참조하는 작업 규칙(이슈 우선 등록, develop 브랜치 작업, 동일 작업 5회 초과 재시도 금지, CHANGELOG 기록 의무) 기록.
+- 잔여 수동 단계: 3-GPU-01 실측 성능 측정은 하드웨어(GTX 1650 Ti / CUDA 13.0) 확보 시 `scripts/measure-whisper.ps1` 실행으로 수행.
+
 ## 2026-11-27
 
 ### 로컬 격리 잔여 점검: 콘솔/로그 원문 노출 마스킹 (3-SEC-01, closes #32)
