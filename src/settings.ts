@@ -21,6 +21,8 @@ export interface VaultSettings {
 	recordStartFolder?: string;
 	onTabCloseAction: OnTabCloseAction;
 	transcriptionInsertMode: TranscriptionInsertMode;
+	// 3-QUAL-02: 전사 시 화자 라벨([화자 N]) 자동 부여
+	labelSpeakers: boolean;
 	// 로컬 LLM 사후 요약 연계 (3-POST-01)
 	enableLocalLlm: boolean;
 	localLlmEndpoint: string;
@@ -61,6 +63,7 @@ export const DEFAULT_VAULT_SETTINGS: VaultSettings = {
 	autoRecordFolder: "",
 	onTabCloseAction: "stop-and-attach",
 	transcriptionInsertMode: "auto",
+	labelSpeakers: false,
 	enableLocalLlm: false,
 	localLlmEndpoint: "http://localhost:11434",
 	localLlmModel: "qwen2.5:7b",
@@ -181,6 +184,12 @@ export function normalizeVaultSettings(value: unknown): VaultSettings {
 			throw new Error("transcriptionInsertMode 설정이 올바르지 않습니다.");
 		}
 		result.transcriptionInsertMode = value.transcriptionInsertMode;
+	}
+	if (value.labelSpeakers !== undefined) {
+		if (typeof value.labelSpeakers !== "boolean") {
+			throw new Error("labelSpeakers 설정이 올바르지 않습니다.");
+		}
+		result.labelSpeakers = value.labelSpeakers;
 	}
 	if (value.enableLocalLlm !== undefined) {
 		if (typeof value.enableLocalLlm !== "boolean") {

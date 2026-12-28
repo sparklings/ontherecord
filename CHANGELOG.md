@@ -6,6 +6,17 @@
 
 ## 2026-11-27
 
+### 화자 분리 라벨링 및 발화자 명칭 일괄 치환 (3-QUAL-02, closes #23)
+- **화자 라벨링 순수 모듈 추가 (`src/speakerDiarization.ts`)**:
+  - `assignSpeakerLabels`: 세그먼트 시작 시각 기반 화자 전환 휴리스틱으로 `[화자 N]` 라벨 자동 부여. 기존 수동 라벨은 유지하고 화자 번호 추적에 반영.
+  - `listSpeakerTokens`: 노트 본문에서 등장한 `[화자 N]` 토큰을 등장 순서·중복 제거로 열거.
+  - `renameSpeakersInContent`: 전체 토큰 단위 치환으로 부분 문자열 오탐(`[화자 1]` vs `[화자 12]`) 방지, 매핑에 없는 토큰은 유지.
+  - `normalizeSpeakerMappings`/`buildSpeakerRenamePreview`: 빈 이름·토큰 정리, 토큰별 치환 횟수 미리보기.
+- **전사 결과 배선**: `formatResultMarkdown`에 `labelSpeakers` 옵션 추가, `VaultSettings.labelSpeakers`(기본 off) 설정 및 검증 추가, `handleQueueItemCompleted`에서 설정 기반 라벨 부여.
+- **일괄 치환 UI 추가 (`src/speakerRenameModal.ts`)**: 활성 노트의 화자 라벨을 열거하고 토큰별 실제 참여자 이름 입력·미리보기·`vault.process` 일괄 치환 제공. `rename-speakers` 명령 및 ko/en i18n 키 추가.
+- **테스트 (`test/speakerDiarization.test.ts`)**: 라벨 생성·전환 감지·수동 라벨 우선·토큰 열거·매핑 정규화·오탐 방지 치환·미리보기·왕복 시나리오 14건. 전체 186개 테스트 통과.
+- **범위 결정**: whisper.cpp `-tdrz`(tinydiarize) 모델 연계는 모델 파일 배포 의존으로 별도 과제로 유지. 본 항목은 세그먼트 전환 휴리스틱 라벨링 + 안전한 일괄 치환 도구까지 제공하며, 추후 tdrz 세그먼트가 오면 라벨 우선 규칙(기존 라벨 유지)으로 자연히 연동됨.
+
 ### 전사 체크포인트 기반 이어하기 및 크래시 회복 (3-REL-01, closes #22)
 - **순수 체크포인트 모듈 추가 (`src/transcriptionCheckpoint.ts`)**:
   - `TranscriptionCheckpoint` 타입(버전·오디오 경로·오디오 지문·모델·언어·세그먼트·저장시각)과 `CHECKPOINT_FORMAT_VERSION` 정의.

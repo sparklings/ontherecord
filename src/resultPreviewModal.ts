@@ -162,7 +162,7 @@ export class ResultPreviewModal extends Modal {
 				segments: this.editableSegments,
 				text: this.editableSegments.map((s) => s.text.trim()).filter(Boolean).join(" "),
 			},
-			{ includeTimestamps: this.includeTimestamps },
+			{ includeTimestamps: this.includeTimestamps, labelSpeakers: false },
 		);
 	}
 

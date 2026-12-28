@@ -1,4 +1,5 @@
 import type { TranscriptionResult } from "./provider.ts";
+import { assignSpeakerLabels } from "./speakerDiarization.ts";
 
 export type ExistingResultChoice = "replace" | "append";
 
@@ -41,9 +42,10 @@ export function formatTimestamp(seconds: number): string {
 
 export function formatResultMarkdown(
 	result: TranscriptionResult,
-	options: { includeTimestamps: boolean },
+	options: { includeTimestamps: boolean; labelSpeakers?: boolean },
 ): string {
-	const lines = result.segments
+	const segments = options.labelSpeakers ? assignSpeakerLabels(result.segments) : result.segments;
+	const lines = segments
 		.map((segment) => ({ start: segment.startSeconds, text: segment.text.trim() }))
 		.filter((segment) => segment.text.length > 0)
 		.map((segment) =>

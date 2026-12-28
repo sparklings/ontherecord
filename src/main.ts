@@ -33,6 +33,7 @@ import { AudioEmbedTargetPickerModal, ExistingResultModal, ResultPreviewModal } 
 import type { AudioEmbedTarget } from "./resultPreviewModal.ts";
 import { applyAudioEmbedInsertion, formatResultMarkdown, hasExistingResult, prioritizeAudioEmbeds, stripCommentMarkersFromNote, wrapResultBlock } from "./resultPreview.ts";
 import type { ExistingResultChoice } from "./resultPreview.ts";
+import { SpeakerRenameModal } from "./speakerRenameModal.ts";
 import type { TranscriptionResult } from "./provider.ts";
 import { appendQuickMarkLine, buildQuickMarkLine } from "./quickMark.ts";
 import type { CpuSmokeTestStage } from "./whisperCppCpu.ts";
@@ -396,6 +397,13 @@ export default class OnTheRecordPlugin extends Plugin {
 			hotkeys: [{ modifiers: ["Ctrl", "Shift"], key: "m" }],
 			callback: () => {
 				void this.insertQuickMarkLine();
+			},
+		});
+		this.addCommand({
+			id: "rename-speakers",
+			name: t("cmd.renameSpeakers"),
+			callback: () => {
+				void this.openSpeakerRenameModal();
 			},
 		});
 
@@ -973,6 +981,24 @@ export default class OnTheRecordPlugin extends Plugin {
 		}
 	}
 
+	private async openSpeakerRenameModal(): Promise<void> {
+		const activeView = this.app.workspace.getActiveViewOfType(MarkdownView);
+		const targetFile = activeView?.file ?? null;
+		if (!targetFile) {
+			new Notice("화자 치환할 Markdown 노트를 먼저 여세요.");
+			return;
+		}
+		try {
+			const content = await this.app.vault.read(targetFile);
+			new SpeakerRenameModal(this.app, targetFile, content, () => {
+				this.refreshSidebarViews();
+			}).open();
+		} catch (error: unknown) {
+			const msg = error instanceof Error ? error.message : String(error);
+			new Notice(`[On the Record] 화자 치환 창을 열 수 없습니다: ${msg}`);
+		}
+	}
+
 	private updateSidebarProgress(progress: WorkerProgress | null): void {
 		const queueCount = this.recordingQueue.list().filter((j) => j.status === "queued" || j.status === "processing").length;
 		const leaves = this.app.workspace.getLeavesOfType(OTR_SIDEBAR_VIEW_TYPE);
@@ -1010,7 +1036,7 @@ export default class OnTheRecordPlugin extends Plugin {
 	private async handleQueueItemCompleted(item: QueuedRecording, result: TranscriptionResult): Promise<void> {
 		const filename = item.filePath.split("/").pop() ?? item.filePath;
 		const targets = this.findAudioEmbedTargets(item.filePath);
-		const rawMarkdown = formatResultMarkdown(result, { includeTimestamps: true });
+		const rawMarkdown = formatResultMarkdown(result, { includeTimestamps: true, labelSpeakers: this.vaultSettings.labelSpeakers });
 		const formattedMarkdown = `### 🎙️ 음성 전사\n\n${rawMarkdown}`;
 
 		if (targets.length === 0) {
