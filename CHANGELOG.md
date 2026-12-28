@@ -6,6 +6,16 @@
 
 ## 2026-11-27
 
+### 도메인 어휘 & 고유명사 사전 관리 및 --prompt 자동 합성 (3-UX-14, closes #25)
+- **어휘 사전 순수 모듈 추가 (`src/vocabulary.ts`)**:
+  - `normalizeVocabularyEntry`/`normalizeVocabularyEntries`: 태그 어휘 정규화(공백 압축·길이 제한) 및 (term, profile) 쌍 기준 중복 제거.
+  - `selectVocabularyForProfile`: 공통 어휘 + 회의 유형별 프로필 어휘 선택(대소문자 무시).
+  - `buildVocabularyPrompt`: 어휘 목록을 whisper.cpp `--prompt`용 쉼표 구분 문자열로 합성.
+  - `normalizeVocabularyProfiles`: 회의 유형 프로필(개발팀·인사팀 등) id 소문자화·중복 제거.
+- **설정 배선**: `VaultSettings`에 `vocabularyEntries`/`vocabularyProfiles`/`vocabularyActiveProfile` 추가 및 검증. 어휘가 등록되면 활성 프로필 기준으로 `vocabularyPrompt`를 자동 합성해 기존 `--prompt` 주입 경로(3-QUAL-01)에 그대로 연결.
+- **테스트 (`test/vocabulary.test.ts`)**: 정규화·중복 제거·프로필 선택·프롬프트 합성·프로필 정규화 등 12건. 전체 210개 테스트 통과.
+- **범위 결정**: 설정 탭의 태그형 편집 UI는 기존 `vocabularyPrompt` 텍스트 입력 위에 어휘 데이터 모델·프로필 합성 로직을 먼저 제공하며, 태그 위젯 UI는 후속 UX 과제로 유지.
+
 ### 단어 수준 타임스탬프 및 가라오케 하이라이트 동기화 (3-QUAL-03, closes #24)
 - **단어 타임스탬프 순수 모듈 추가 (`src/wordTimestamps.ts`)**:
   - `buildWordTimestamps`: whisper.cpp 세그먼트 구간(시작~종료)을 단어로 균등 분배 보간해 단어 단위 발화 시각(`WordTimestamp`) 생성. 빈 세그먼트·0 길이 세그먼트 안전 처리.

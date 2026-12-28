@@ -1,4 +1,12 @@
 import { normalizeCustomSummaryTemplates, type CustomSummaryTemplate } from "./summaryTemplates.ts";
+import {
+	buildVocabularyPrompt,
+	normalizeVocabularyEntries,
+	normalizeVocabularyProfiles,
+	selectVocabularyForProfile,
+	type VocabularyEntry,
+	type VocabularyProfile,
+} from "./vocabulary.ts";
 
 export type DevicePreference = "auto" | "cpu" | "accelerator";
 export type GpuBackend = "auto" | "cpu" | "cuda" | "vulkan" | "openvino";
@@ -34,6 +42,10 @@ export interface VaultSettings {
 	autoRecordTemplatePath?: string;
 	// 어휘 프롬프팅 (3-QUAL-01)
 	vocabularyPrompt: string;
+	// 도메인 어휘 & 고유명사 사전 (3-UX-14)
+	vocabularyEntries: VocabularyEntry[];
+	vocabularyProfiles: VocabularyProfile[];
+	vocabularyActiveProfile: string;
 	// 회의 유형별 LLM 요약 템플릿 (3-POST-02)
 	summaryTemplateId: string;
 	customSummaryTemplates: CustomSummaryTemplate[];
@@ -70,6 +82,9 @@ export const DEFAULT_VAULT_SETTINGS: VaultSettings = {
 	localLlmAutoSummarize: false,
 	meetingNoteTemplatePath: "",
 	vocabularyPrompt: "",
+	vocabularyEntries: [],
+	vocabularyProfiles: [],
+	vocabularyActiveProfile: "",
 	summaryTemplateId: "preset:default",
 	customSummaryTemplates: [],
 };
@@ -232,6 +247,18 @@ export function normalizeVaultSettings(value: unknown): VaultSettings {
 		}
 		result.vocabularyPrompt = value.vocabularyPrompt.trim();
 	}
+	if (value.vocabularyEntries !== undefined) {
+		result.vocabularyEntries = normalizeVocabularyEntries(value.vocabularyEntries);
+	}
+	if (value.vocabularyProfiles !== undefined) {
+		result.vocabularyProfiles = normalizeVocabularyProfiles(value.vocabularyProfiles);
+	}
+	if (value.vocabularyActiveProfile !== undefined) {
+		if (typeof value.vocabularyActiveProfile !== "string") {
+			throw new Error("vocabularyActiveProfile 설정이 올바르지 않습니다.");
+		}
+		result.vocabularyActiveProfile = value.vocabularyActiveProfile.trim().toLowerCase();
+	}
 	if (value.summaryTemplateId !== undefined) {
 		if (typeof value.summaryTemplateId !== "string") {
 			throw new Error("summaryTemplateId 설정이 올바르지 않습니다.");
@@ -243,6 +270,15 @@ export function normalizeVaultSettings(value: unknown): VaultSettings {
 			throw new Error("customSummaryTemplates 설정은 배열이어야 합니다.");
 		}
 		result.customSummaryTemplates = normalizeCustomSummaryTemplates(value.customSummaryTemplates);
+	}
+	// 3-UX-14: 활성 프로필 어휘 기반 --prompt 자동 합성 (수동 vocabularyPrompt가 있으면 우선)
+	if (result.vocabularyEntries.length > 0) {
+		const synthesized = buildVocabularyPrompt(
+			selectVocabularyForProfile(result.vocabularyEntries, result.vocabularyActiveProfile),
+		);
+		if (synthesized.length > 0) {
+			result.vocabularyPrompt = synthesized;
+		}
 	}
 	return result;
 }
