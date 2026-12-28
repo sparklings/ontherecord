@@ -6,6 +6,11 @@
 
 ## 2026-11-27
 
+### 저전력·발열 완화 및 프로세스 우선순위 스케줄링 (3-PERF-01, closes #28)
+- `src/powerScheduling.ts` 신규: 배터리 구동 시 스레드 수 절반 축소(`resolveThreadCountForPower`, `resolveEffectiveThreads`), whisper-cli 프로세스 우선순위 정규화(`normalizeProcessPriority`) 및 Windows 우선순위 변경 명령 인자 생성(`buildPriorityCommand`, below-normal/idle).
+- 설정에 `reduceThreadsOnBattery`(기본 on), `whisperProcessPriority`(below-normal|idle|normal, 기본 below-normal) 추가 및 검증.
+- `test/powerScheduling.test.ts` 단위 테스트 9개 추가(전체 239개 통과).
+
 ### Vault 스토리지 최적화 오디오 자동 압축 및 보관 정책 (3-PIPE-08, closes #27)
 - **오디오 압축·보관 순수 모듈 추가 (`src/audioRetention.ts`)**:
   - `COMPRESSION_PRESETS`: Opus 32kbps(약 95% 절감) / AAC 64kbps 프리셋 정의.

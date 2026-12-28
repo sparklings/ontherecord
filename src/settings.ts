@@ -38,6 +38,9 @@ export interface VaultSettings {
 	audioCompressionEnabled: boolean;
 	audioCompressionCodec: "opus" | "aac";
 	audioRetentionPolicy: "keep" | "archive" | "trash";
+	// 3-PERF-01: 저전력·발열 완화 및 프로세스 우선순위
+	reduceThreadsOnBattery: boolean;
+	whisperProcessPriority: "below-normal" | "idle" | "normal";
 	// 로컬 LLM 사후 요약 연계 (3-POST-01)
 	enableLocalLlm: boolean;
 	localLlmEndpoint: string;
@@ -88,6 +91,8 @@ export const DEFAULT_VAULT_SETTINGS: VaultSettings = {
 	audioCompressionEnabled: false,
 	audioCompressionCodec: "opus",
 	audioRetentionPolicy: "keep",
+	reduceThreadsOnBattery: true,
+	whisperProcessPriority: "below-normal",
 	enableLocalLlm: false,
 	localLlmEndpoint: "http://localhost:11434",
 	localLlmModel: "qwen2.5:7b",
@@ -247,6 +252,18 @@ export function normalizeVaultSettings(value: unknown): VaultSettings {
 			throw new Error("audioRetentionPolicy 설정이 올바르지 않습니다.");
 		}
 		result.audioRetentionPolicy = value.audioRetentionPolicy;
+	}
+	if (value.reduceThreadsOnBattery !== undefined) {
+		if (typeof value.reduceThreadsOnBattery !== "boolean") {
+			throw new Error("reduceThreadsOnBattery 설정이 올바르지 않습니다.");
+		}
+		result.reduceThreadsOnBattery = value.reduceThreadsOnBattery;
+	}
+	if (value.whisperProcessPriority !== undefined) {
+		if (value.whisperProcessPriority !== "below-normal" && value.whisperProcessPriority !== "idle" && value.whisperProcessPriority !== "normal") {
+			throw new Error("whisperProcessPriority 설정이 올바르지 않습니다.");
+		}
+		result.whisperProcessPriority = value.whisperProcessPriority;
 	}
 	if (value.enableLocalLlm !== undefined) {
 		if (typeof value.enableLocalLlm !== "boolean") {
