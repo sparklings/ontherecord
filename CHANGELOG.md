@@ -6,6 +6,10 @@
 
 ## 2026-11-27
 
+### 대용량 전사문 청크 분할 삽입 및 렌더링 캐싱 (3-PERF-02, closes #29)
+- `src/chunkedInsert.ts` 신규: 라인 경계 보존 청크 분할(`chunkTranscriptForInsert`), 삽입 계획(`planChunkedInsert`, 짧은 전사문은 지연 0), LRU 방식 마크다운 렌더링 캐시(`RenderCache`).
+- `test/chunkedInsert.test.ts` 단위 테스트 8개 추가(전체 248개 통과).
+
 ### 저전력·발열 완화 및 프로세스 우선순위 스케줄링 (3-PERF-01, closes #28)
 - `src/powerScheduling.ts` 신규: 배터리 구동 시 스레드 수 절반 축소(`resolveThreadCountForPower`, `resolveEffectiveThreads`), whisper-cli 프로세스 우선순위 정규화(`normalizeProcessPriority`) 및 Windows 우선순위 변경 명령 인자 생성(`buildPriorityCommand`, below-normal/idle).
 - 설정에 `reduceThreadsOnBattery`(기본 on), `whisperProcessPriority`(below-normal|idle|normal, 기본 below-normal) 추가 및 검증.
