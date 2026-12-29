@@ -1,4 +1,5 @@
 import { formatTimestamp } from "./resultPreview.ts";
+import { t } from "./i18n.ts";
 
 export type FloatingIndicatorState = "idle" | "starting" | "recording" | "paused" | "transcribing" | "completed";
 
@@ -133,11 +134,11 @@ export class FloatingRecordingIndicator {
 			this.rootEl.addClass("is-transcribing");
 			this.actionsEl.addClass("is-hidden");
 			const pctText = percent !== undefined && percent > 0 ? ` ${Math.round(percent)}%` : "...";
-			this.textEl.setText(`전사 중${pctText}`);
+			this.textEl.setText(t("status.transcribing", undefined, "ko"));
 		}
 	}
 
-	setCompleted(message = "전사 완료!"): void {
+	setCompleted(message = t("notice.transcriptionComplete")): void {
 		this.ensureMounted();
 		this.stopTimer();
 		this.clearCompletionTimer();
@@ -269,7 +270,7 @@ export class FloatingRecordingIndicator {
 			this.rootEl.addClass("is-recording");
 			this.pauseResumeBtn.empty();
 			this.applyIcon(this.pauseResumeBtn, "pause");
-			this.pauseResumeBtn.setAttribute("title", "일시정지");
+			this.pauseResumeBtn.setAttribute("title", t("settings.wf.insertMode.review"));
 			this.updateTimerText();
 			return;
 		}
@@ -278,7 +279,7 @@ export class FloatingRecordingIndicator {
 			this.rootEl.addClass("is-paused");
 			this.pauseResumeBtn.empty();
 			this.applyIcon(this.pauseResumeBtn, "play");
-			this.pauseResumeBtn.setAttribute("title", "녹음 계속하기");
+			this.pauseResumeBtn.setAttribute("title", t("settings.wf.tabClose.ignore"));
 			this.updateTimerText();
 		}
 	}

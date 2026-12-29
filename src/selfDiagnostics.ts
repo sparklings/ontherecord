@@ -54,7 +54,7 @@ export interface DiagnosticReport {
 
 function checkExecutable(filePath: string, label: string): DiagnosticCheck {
 	if (!filePath || filePath.trim().length === 0) {
-		return { id: label, label, status: "fail", detail: "경로가 설정되지 않았습니다." };
+		return { id: label, label, status: "fail", detail: t("settings.diag.copyFailed") };
 	}
 	try {
 		if (!fs.existsSync(filePath)) {
@@ -70,11 +70,11 @@ function checkExecutable(filePath: string, label: string): DiagnosticCheck {
 function checkModelFile(filePath: string): DiagnosticCheck {
 	const label = "whisper 모델 파일";
 	if (!filePath || filePath.trim().length === 0) {
-		return { id: label, label, status: "fail", detail: "경로가 설정되지 않았습니다." };
+		return { id: label, label, status: "fail", detail: t("settings.diag.copyFailed") };
 	}
 	try {
 		if (!fs.existsSync(filePath)) {
-			return { id: label, label, status: "fail", detail: "파일이 존재하지 않습니다." };
+				return { id: label, label, status: "fail", detail: t("settings.diag.copyFailed") };
 		}
 		const stat = fs.statSync(filePath);
 		if (!stat.isFile()) {

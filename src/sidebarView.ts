@@ -77,7 +77,7 @@ export class OnTheRecordSidebarView extends ItemView {
 		setIcon(titleIcon, "otr-record-deck");
 		const titleStack = titleGroup.createDiv({ cls: "otr-sidebar-title-stack" });
 		titleStack.createSpan({ text: "On the Record" });
-		titleStack.createSpan({ text: "음성 녹음 및 로컬 전사", cls: "otr-sidebar-subtitle" });
+		titleStack.createSpan({ text: t("settings.heading.recording"), cls: "otr-sidebar-subtitle" });
 
 		const headerActions = headerEl.createDiv({ cls: "otr-sidebar-header-actions" });
 		const refreshBtn = headerActions.createEl("button", { cls: "otr-icon-btn", title: "새로고침" });
@@ -158,7 +158,7 @@ export class OnTheRecordSidebarView extends ItemView {
 		this.setupAlertEl.removeClass("is-hidden");
 		this.setupAlertEl.empty();
 
-		const msg = this.setupAlertEl.createSpan({ text: "전사 도구 경로가 설정되지 않았습니다." });
+		const msg = this.setupAlertEl.createSpan({ text: t("notice.setupCopied") });
 		msg.addClass("otr-setup-alert-msg");
 
 		if (this.callbacks.openSettings) {
