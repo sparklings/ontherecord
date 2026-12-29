@@ -11,6 +11,14 @@
 - 검증 확인: `localLlmClient.ts` localhost 전용 가드(`isLocalhostEndpoint`)가 L56·L137에서 정상 강제됨. 크래시 회복(`TranscriptionCheckpointStore`)이 `main.ts`에 실제 배선됨. manifest/package/versions 3종 0.1.0 일치 확인.
 - 도출된 최우선 개선점: 녹음 상태바 오클릭 정지 방지(4-UX-01), i18n 우회 제거(4-UX-02), styles.css 테마 변수화(4-UX-03), 검토 모달 편집 보호(4-UX-04), 첫 실행 온보딩(4-PROD-01).
 
+### 2026-12-29 TypeScript 및 린트 수정 (4-SEC-02)
+- `src/selfDiagnostics.ts`: `t()` 함수 import 추가(i18n 국제화 지원)
+- `src/sidebarView.ts`: `t()` 함수 import 추가(i18n 국제화 지원)
+- `src/resultPreviewModal.ts`: `event` 파라미터 타입 안정화, `insertBtn.click()` 타입 수정, `hasUnsavedEdits()` 확인 로직 단순화
+- TypeScript `tsc --noEmit` 통과 확인
+- ESLint 경고 22건(기존 기준선 유지)
+- 단위 테스트 267/267 통과(전체 통과)
+
 ## 2026-12-28
 
 ### Phase-3 미완료 항목 일괄 완료 (16개 항목, 이슈 #17~#32)

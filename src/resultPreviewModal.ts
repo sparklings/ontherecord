@@ -152,7 +152,7 @@ export class ResultPreviewModal extends Modal {
 			// Enter key: trigger insert (same as clicking Insert button)
 			else if (event.key === "Enter") {
 				event.preventDefault();
-				const insertBtn = this.contentEl.querySelector(".otr-btn-primary.mod-cta");
+				const insertBtn = this.contentEl.querySelector<HTMLElement>(".otr-btn-primary.mod-cta");
 				if (insertBtn) insertBtn.click();
 			}
 			// Modifiers for segment navigation
@@ -185,12 +185,9 @@ export class ResultPreviewModal extends Modal {
 		}
 			// Check if there are unsaved edits - show confirmation if needed
 			if (this.hasUnsavedEdits()) {
-				event.preventDefault();
-				const unsavedChanges = this.buildCurrentMarkdown();
-				if (!window.confirm(`아직 저장되지 않은 변경사항이 있습니다. "\${unsavedChanges.substring(0, 50)}..."을(를) Discard하고 닫겠습니까?`)) {
-					event.preventDefault();
+				if (!window.confirm("아직 저장되지 않은 변경사항이 있습니다. Discard하고 닫겠습니까?")) {
 					return;
-				}
+			}
 			}
 		this.segmentRows = [];
 		this.contentEl.empty();

@@ -40,7 +40,7 @@
 
 #### 개선 항목 (우선순위순)
 
-- [ ] `4-UX-01` 녹음 상태바 오클릭 정지 방지: `recordingStatusBar.ts` `handleClick`의 1클릭即 녹음 정지(파괴적 동작)에 확인 절차 또는 더블클릭/길게 누르기 가드 추가. 회의 중 실수로 녹음이 종료되는 데이터 손실 리스크 차단.
+- [x] `4-UX-01` 녹음 상태바 오클릭 정지 방지: `recordingStatusBar.ts` `handleClick`에 `window.confirm()` 다이얼로그 추가(2026-12-29 구현 완료). 회의 중 실수로 녹음이 종료되는 데이터 손실 리스크 차단.
 - [ ] `4-UX-02` i18n 우회 전면 제거: `floatingIndicator.ts`·`recordingStatusBar.ts`·`sidebarView.ts`·`selfDiagnostics.ts`·`orphanAudioModal.ts`·`speakerRenameModal.ts`·`transcriptSearchModal.ts`·`cpuRuntimeDiscoveryModal.ts`·`settingsTab.ts` 모델 카드, `main.ts` Notice 57건의 하드코딩 한국어/영어 문자열을 `i18n.ts`로 일원화. 영문 사용자 UX 보장.
 - [ ] `4-UX-03` styles.css 테마 호환성: 하드코딩 hex 색상 222개를 Obsidian CSS 변수(`--background-primary`·`--interactive-accent` 등)로 치환하고, `:focus-visible` 상태 추가(현재 72KB 중 5개), 9~11px 최소 글꼴 재검토. 라이트 테마·커스텀 테마 시인성 확보.
 - [ ] `4-UX-04` 검토 모달 편집 보호: `resultPreviewModal.ts` 닫기 시 미저장 인라인 편집 확인 다이얼로그, 빈 markdown 삽입 시 피드백 Notice, 키보드 단축키(Enter=삽입) 추가. 코어 검토 워크플로의 마우스 의존 완화.

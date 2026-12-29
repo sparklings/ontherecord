@@ -11,6 +11,7 @@
 
 import * as fs from "fs";
 import * as os from "os";
+import { t } from "./i18n.ts";
 
 /** 최소 요구 디스크 여유 공간 (2GB) */
 export const MIN_FREE_DISK_BYTES = 2 * 1024 * 1024 * 1024;

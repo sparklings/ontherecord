@@ -6,6 +6,7 @@ import type { AudioEmbedItem } from "./noteAudioExplorer.ts";
 import type { WorkerProgress } from "./transcriptionQueueWorker.ts";
 import type { QueuedRecording } from "./recordingQueue.ts";
 import { isSupportedAudioExtension } from "./audioFiles.ts";
+import { t } from "./i18n.ts";
 
 export { OTR_SIDEBAR_VIEW_TYPE };
 
