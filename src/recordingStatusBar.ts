@@ -61,9 +61,17 @@ export class RecordingStatusBar {
 	}
 
 	handleClick(): void {
-		if (this.currentSession) {
-			this.onStopRequest();
+		if (!this.currentSession) return;
+
+		// 확인 다이얼로그: 실수로 인한 데이터 손실 방지
+		if (typeof window !== "undefined") {
+			const confirmed = window.confirm(
+				"녹음을 중지하시겠습니까?\n현재까지의 전사 내용은 자동 저장됩니다.",
+			);
+			if (!confirmed) return; // 사용자가 취소하면 중단
 		}
+
+		this.onStopRequest();
 	}
 
 	private tick(): void {
