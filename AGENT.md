@@ -22,6 +22,7 @@ TODO.md의 미완료 항목을 처리할 때 항목 하나마다 다음 순서�
    Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
    ```
 7. `develop`에 push한 후 issue를 코멘트와 함께 close한다.
+8. **모든 작업은 한국어로 진행한다.**
 
 ## 3. Retry 규칙 (사용자 지시)
 

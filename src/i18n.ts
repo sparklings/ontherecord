@@ -34,6 +34,37 @@ export interface TranslationDict {
 	"notice.orphanEmpty": string;
 	"notice.orphanDetected": string;
 	"notice.setupCopied": string;
+		// Orphan Audio Modal
+		"orphanAudioModal.noOrphans": string;
+		"orphanAudioModal.attach": string;
+		"orphanAudioModal.connecting": string;
+		"orphanAudioModal.attached": string;
+		"orphanAudioModal.error": string;
+		// Speaker Rename Modal
+		"speakerRenameModal.noSpeakers": string;
+		"speakerRenameModal.replaceSpeakers": string;
+		// Transcript Search Modal
+		"transcriptSearchModal.searchPlaceholder": string;
+		"transcriptSearchModal.searchDescription": string;
+		// CPU Runtime Discovery Modal
+		"cpuRuntimeDiscoveryModal.searching": string;
+		"cpuRuntimeDiscoveryModal.found": string;
+		"cpuRuntimeDiscoveryModal.noTools": string;
+		// Additional orphan audio modal keys
+		"orphanAudioModal.searching": string;
+		"orphanAudioModal.found": string;
+		"orphanAudioModal.noTools": string;
+		// Additional speaker rename modal keys
+		"speakerRenameModal.searching": string;
+		"speakerRenameModal.found": string;
+		"speakerRenameModal.noTools": string;
+		// Additional transcript search modal keys
+		"transcriptSearchModal.searching": string;
+		"transcriptSearchModal.found": string;
+		"transcriptSearchModal.noTools": string;
+		// CPU Runtime Discovery Modal additional keys
+		"cpuRuntimeDiscoveryModal.rejection": string;
+		"cpuRuntimeDiscoveryModal.moreRejections": string;
 
 	// Settings Headings
 	"settings.heading.recording": string;
@@ -162,6 +193,37 @@ export const translations: Record<SupportedLocale, TranslationDict> = {
 		"notice.orphanEmpty": "No orphan audio files found. All recordings are linked.",
 		"notice.orphanDetected": "Detected unfinished recording session from previous crash.\nTarget note: {note}",
 		"notice.setupCopied": "Setup command copied to clipboard.\nPaste and run in your PowerShell terminal.",
+				// Orphan Audio Modal (en)
+				"orphanAudioModal.noOrphans": "No orphan audio files found. All audio is properly connected.",
+				"orphanAudioModal.attach": "Connect orphan audio files to note",
+				"orphanAudioModal.connecting": "Connecting...",
+				"orphanAudioModal.attached": "'{name}' file attached to '{file}'.",
+				"orphanAudioModal.error": "Connection failed: {error}",
+				// Speaker Rename Modal (en)
+				"speakerRenameModal.noSpeakers": "No speaker labels [speaker N] found in this note.",
+				"speakerRenameModal.replaceSpeakers": "{count} speaker labels replaced.",
+				// Transcript Search Modal (en)
+				"transcriptSearchModal.searchPlaceholder": "Enter search term...",
+				"transcriptSearchModal.searchDescription": "Search for a search term in the saved transcript segments and move to the corresponding timestamp.",
+				// CPU Runtime Discovery Modal (en)
+				"cpuRuntimeDiscoveryModal.searching": "Searching only known local install folders, no installation or file changes will be made.",
+				"cpuRuntimeDiscoveryModal.found": "Checked {count} runtime candidates and {count2} model candidates, found {count3} combinations matching the target version and SHA-256. Check the combination to apply and press the [Apply selected combination to settings] button to register all at once.",
+				"cpuRuntimeDiscoveryModal.noTools": "No verified combinations found. Enter the path in settings or place tools in the search folder and search again.",
+				// Additional orphan audio modal keys (en)
+				"orphanAudioModal.searching": "Searching only known local install folders, no installation or file changes will be made.",
+				"orphanAudioModal.found": "Found {count} orphan files.",
+				"orphanAudioModal.noTools": "No orphan audio files found.",
+				// Additional speaker rename modal keys (en)
+				"speakerRenameModal.searching": "Searching...",
+				"speakerRenameModal.found": "Found {count} speaker labels.",
+				"speakerRenameModal.noTools": "No speaker labels found.",
+				// Additional transcript search modal keys (en)
+				"transcriptSearchModal.searching": "Searching...",
+				"transcriptSearchModal.found": "Found in {count} segments.",
+				"transcriptSearchModal.noTools": "No matching transcript segments found.",
+				// CPU Runtime Discovery Modal additional keys (en)
+				"cpuRuntimeDiscoveryModal.rejection": "Verification excluded: {rejection}",
+				"cpuRuntimeDiscoveryModal.moreRejections": "The verification failure of {count} other candidates was omitted.",
 
 		"settings.heading.recording": "Voice Recording & Session Lifecycle",
 		"settings.heading.transcription": "Speech-to-Text Transcription",
@@ -279,6 +341,37 @@ export const translations: Record<SupportedLocale, TranslationDict> = {
 		"notice.orphanEmpty": "어떤 노트에도 연결되지 않은 고아 녹음 파일이 없습니다.",
 		"notice.orphanDetected": "비정상 종료된 녹음 세션 감지\n대상 노트: {note}",
 		"notice.setupCopied": "외부 도구 자동 셋업 명령어가 클립보드에 복사되었습니다.\nPowerShell 터미널을 열고 붙여넣어 실행하세요.",
+				// Orphan Audio Modal (ko)
+				"orphanAudioModal.noOrphans": "어떤 노트에도 연결되지 않은 고아 녹음 파일이 없습니다. 모든 오디오가 정상 연결되어 있습니다.",
+				"orphanAudioModal.attach": "노트에 연결되지 않은 녹음 파일을 연결합니다",
+				"orphanAudioModal.connecting": "연결 중...",
+				"orphanAudioModal.attached": "'{name}' 파일이 '{file}'에 연결되었습니다.",
+				"orphanAudioModal.error": "연결 실패: {error}",
+				// Speaker Rename Modal (ko)
+				"speakerRenameModal.noSpeakers": "이 노트에서 치환할 [화자 n] 라벨을 찾지 못했습니다.",
+				"speakerRenameModal.replaceSpeakers": "{count}개의 화자 라벨을 치환했습니다.",
+				// Transcript Search Modal (ko)
+				"transcriptSearchModal.searchPlaceholder": "검색어를 입력하세요...",
+				"transcriptSearchModal.searchDescription": "저장된 전사 결과의 segment에서 검색어를 찾고 해당 timestamp 위치로 이동합니다.",
+				// CPU Runtime Discovery Modal (ko)
+				"cpuRuntimeDiscoveryModal.searching": "알려진 로컬 설치 폴더만 검색하고, 설치나 파일 변경은 하지 않습니다.",
+				"cpuRuntimeDiscoveryModal.found": "런타임 후보 {count}개, 모델 후보 {count2}개를 확인해 기준 버전과 SHA-256이 일치하는 조합 {count3}개를 찾았습니다. 적용할 조합을 체크한 후 하단의 [선택한 조합 설정에 적용] 버튼을 눌러 일괄 등록하세요.",
+				"cpuRuntimeDiscoveryModal.noTools": "전체 선택",
+				// Additional orphan audio modal keys (ko)
+				"orphanAudioModal.searching": "알려진 로컬 설치 폴더만 검색하고, 설치나 파일 변경은 하지 않습니다.",
+				"orphanAudioModal.found": "발견된 고아 파일 {count}개",
+				"orphanAudioModal.noTools": "고아 녹음 파일이 없습니다.",
+				// Additional speaker rename modal keys (ko)
+				"speakerRenameModal.searching": "검색 중...",
+				"speakerRenameModal.found": "화자 라벨 {count}개를 찾았습니다.",
+				"speakerRenameModal.noTools": "선택 해제",
+				// Additional transcript search modal keys (ko)
+				"transcriptSearchModal.searching": "검색 중...",
+				"transcriptSearchModal.found": "찾은 segment {count}개",
+				"transcriptSearchModal.noTools": "일치하는 전사 segment가 없습니다.",
+				// CPU Runtime Discovery Modal additional keys (ko)
+				"cpuRuntimeDiscoveryModal.rejection": "검증에서 제외: {rejection}",
+				"cpuRuntimeDiscoveryModal.moreRejections": "그 외 {count}개 후보의 검증 실패는 생략했습니다.",
 
 		"settings.heading.recording": "음성 녹음 및 세션 라이프사이클",
 		"settings.heading.transcription": "음성 전사 파이프라인",
