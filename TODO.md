@@ -26,6 +26,32 @@
 | REL | 신뢰성, 내결함성, 크래시 복구 및 데이터 무결성 |
 | PERF | 성능, 저전력, 발열 제어 및 프로세스 스케줄링 |
 
+## 2026-12-29
+
+### 프로젝트 현황 분석 및 아이데이션 (2026-12-29)
+
+개발 산출물(TODO.md·CHANGELOG.md·README.md) 평가, 코드 검증(privacy·배선·테스트 커버리지), UX/UI 검토를 종합한 개선점 목록. 착수 시 각 항목을 GitHub 이슈로 등록하고 `단계-분류-번호` 식별코드를 부여한다.
+
+#### 종합 평가
+
+- **방향성**: 로컬 전사·제로 유출 프라이버시 정책, 순수 모듈 분리+가드레일 테스트, 이슈 우선 등록 워크플로 등 개발 체계는 CS적·비즈니스적 관점에서 모두 올바른 방향으로 진행되고 있다. Phase-3 전 항목 완료(이슈 #17~#32), 테스트 267개 통과.
+- **핵심 리스크**: (1) UX가 기능 나열에 치우쳐 "안전한 사용 경험"(오클릭 녹음 정지, 편집 유실, 테마 깨짐)이 미보장, (2) i18n·테스트 커버리지 사각지대, (3) `main.ts` 과대화(72KB god-object)로 유지보수성 저하.
+- **검증 확인 사항**: `localLlmClient.ts`의 localhost 전용 가드(`isLocalhostEndpoint`)는 L56·L137에서 정상 강제됨(에이전트 1순위 우려는 기각). 크래시 회복(`TranscriptionCheckpointStore`)은 `main.ts` L190·L778·L785에서 실제 배선됨. manifest/package/versions 3종 0.1.0 일치.
+
+#### 개선 항목 (우선순위순)
+
+- [ ] `4-UX-01` 녹음 상태바 오클릭 정지 방지: `recordingStatusBar.ts` `handleClick`의 1클릭即 녹음 정지(파괴적 동작)에 확인 절차 또는 더블클릭/길게 누르기 가드 추가. 회의 중 실수로 녹음이 종료되는 데이터 손실 리스크 차단.
+- [ ] `4-UX-02` i18n 우회 전면 제거: `floatingIndicator.ts`·`recordingStatusBar.ts`·`sidebarView.ts`·`selfDiagnostics.ts`·`orphanAudioModal.ts`·`speakerRenameModal.ts`·`transcriptSearchModal.ts`·`cpuRuntimeDiscoveryModal.ts`·`settingsTab.ts` 모델 카드, `main.ts` Notice 57건의 하드코딩 한국어/영어 문자열을 `i18n.ts`로 일원화. 영문 사용자 UX 보장.
+- [ ] `4-UX-03` styles.css 테마 호환성: 하드코딩 hex 색상 222개를 Obsidian CSS 변수(`--background-primary`·`--interactive-accent` 등)로 치환하고, `:focus-visible` 상태 추가(현재 72KB 중 5개), 9~11px 최소 글꼴 재검토. 라이트 테마·커스텀 테마 시인성 확보.
+- [ ] `4-UX-04` 검토 모달 편집 보호: `resultPreviewModal.ts` 닫기 시 미저장 인라인 편집 확인 다이얼로그, 빈 markdown 삽입 시 피드백 Notice, 키보드 단축키(Enter=삽입) 추가. 코어 검토 워크플로의 마우스 의존 완화.
+- [ ] `4-PROD-01` 첫 실행 온보딩 플로우: 도구 미설정 상태에서 수동 배너 대신 가이드 모달(자동 검색 → 다운로드 명령 복사 → 스모크 테스트)을 첫 로드 시 제시. 커뮤니티 플러그인 평판에 직결되는 첫인상 개선.
+- [ ] `4-PIPE-09` audioRetention 정책 배선 또는 제거: `audioRetention.ts`가 데드 코드(`audioRetentionPolicy` 설정에 UI·실행 경로 없음). 설정 UI 연결+실행 배선 또는 설정·모듈 제거로 정리.
+- [ ] `4-QUAL-04` 코어 오케스트레이션 테스트 보강: `main.ts`·`settingsTab.ts`·`recordingWatcher.ts`·`localSettingsStore.ts` 등 직접 테스트 없는 핵심 모듈의 테스트 추가(주입 가능한 의존성 리팩토링 병행).
+- [ ] `4-PROD-02` main.ts god-object 분할: 72KB(2위 모듈의 약 2.4배)central 배선 파일을 녹음 감지·전사 큐·노트 삽입·요약 서브모듈로 분리해 테스트 가능성·유지보수성 확보.
+- [ ] `4-SEC-02` 외부 링크 정책 문서화: 설정 UI의 GitHub wiki 링크(`settingsTab.ts` L95·L145)와 모델 다운로드 URL(`modelCatalog.ts`)이 사용자 액션 시에만 발화함을 README/문서에 명시해 "제로 유출" 정책과의 정합성 설명.
+- [ ] `4-UX-05` 녹음 상태 표시 3중 노출 정리: 플로팅 인디케이터·상태바·사이드바가 녹음 상태를 동시에 표시해 중복·모순 가능. 표시 책임 단일화(예: 상태바=제어, 인디케이터=상태) 설계 결정.
+- [ ] `4-UX-06` 장시간 전사문 검색 성능: `transcriptSearchModal.ts` 결과 무제한 렌더링(가상 스크롤/상한 없음). 1시간+ 전사문에서 DOM 과부하 방지 대응책 추가.
+
 ## 2026-11-27
 
 ### GitHub Wiki 링크 표준화 및 원격 배포 (2026-11-27 완료)

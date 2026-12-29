@@ -4,6 +4,13 @@
 
 분류: 추가 / 변경 / 삭제 / 결정 / 이슈
 
+## 2026-12-29
+
+### 프로젝트 현황 분석 및 개선 아이데이션 (4-UX-01~06, 4-PROD-01~02, 4-PIPE-09, 4-QUAL-04, 4-SEC-02)
+- 개발 산출물(TODO.md·CHANGELOG.md·README.md)을 컴퓨터과학·비즈니스매니지먼트 관점에서 평가하고, 코드 검증(privacy 가드·배선·테스트 커버리지)과 UX/UI 검토(21건)를 종합해 TODO.md에 `2026-12-29` 아이데이션 섹션(개선 항목 11건)을 추가.
+- 검증 확인: `localLlmClient.ts` localhost 전용 가드(`isLocalhostEndpoint`)가 L56·L137에서 정상 강제됨. 크래시 회복(`TranscriptionCheckpointStore`)이 `main.ts`에 실제 배선됨. manifest/package/versions 3종 0.1.0 일치 확인.
+- 도출된 최우선 개선점: 녹음 상태바 오클릭 정지 방지(4-UX-01), i18n 우회 제거(4-UX-02), styles.css 테마 변수화(4-UX-03), 검토 모달 편집 보호(4-UX-04), 첫 실행 온보딩(4-PROD-01).
+
 ## 2026-12-28
 
 ### Phase-3 미완료 항목 일괄 완료 (16개 항목, 이슈 #17~#32)
