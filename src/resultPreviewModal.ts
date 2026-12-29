@@ -133,6 +133,48 @@ export class ResultPreviewModal extends Modal {
 		this.modalEl.addClass("otr-review-modal");
 		this.titleEl.addClass("is-hidden");
 		this.render();
+
+			// Keyboard shortcuts for modal navigation
+			this.contentEl.addEventListener("keydown", this.handleKeyDown);
+		}
+
+		private readonly handleKeyDown = (event: KeyboardEvent): void => {
+			// Escape key: close with confirmation if unsaved edits
+			if (event.key === "Escape") {
+				event.preventDefault();
+				if (this.hasUnsavedEdits()) {
+					if (!window.confirm("아직 저장되지 않은 변경사항이 있습니다. Discard하고 닫겠습니까?")) {
+						return;
+					}
+				}
+				this.close();
+			}
+			// Enter key: trigger insert (same as clicking Insert button)
+			else if (event.key === "Enter") {
+				event.preventDefault();
+				const insertBtn = this.contentEl.querySelector(".otr-btn-primary.mod-cta");
+				if (insertBtn) insertBtn.click();
+			}
+			// Modifiers for segment navigation
+			else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+				event.preventDefault();
+				const delta = event.key === "ArrowDown" ? 1 : -1;
+				const total = this.editableSegments.length;
+				if (total > 0) {
+					const newIndex = (this.activeSegmentIndex + delta + total) % total;
+					this.jumpToSegment(newIndex);
+				}
+			}
+		};
+
+		private jumpToSegment(index: number): void {
+			const total = this.editableSegments.length;
+			if (total === 0) return;
+			this.activeSegmentIndex = index;
+			const row = this.contentEl.querySelector(`.otr-segment-row:nth-child(${index + 1})`);
+			if (row) {
+				row.scrollIntoView({ behavior: "smooth", block: "center" });
+			}
 	}
 
 	onClose(): void {
@@ -141,12 +183,29 @@ export class ResultPreviewModal extends Modal {
 			this.audioEl.src = "";
 			this.audioEl = null;
 		}
+			// Check if there are unsaved edits - show confirmation if needed
+			if (this.hasUnsavedEdits()) {
+				event.preventDefault();
+				const unsavedChanges = this.buildCurrentMarkdown();
+				if (!window.confirm(`아직 저장되지 않은 변경사항이 있습니다. "\${unsavedChanges.substring(0, 50)}..."을(를) Discard하고 닫겠습니까?`)) {
+					event.preventDefault();
+					return;
+				}
+			}
 		this.segmentRows = [];
 		this.contentEl.empty();
 		this.finish(null);
 	}
 
-	private finish(value: ApprovedResult | null): void {
+	private hasUnsavedEdits(): boolean {
+			// Check if any segment text has been modified from original
+			if (this.editableSegments.length === 0) return false;
+			return this.editableSegments.some(
+				(seg, idx) => seg.text !== this.result.segments[idx]?.text,
+			);
+		}
+
+		private finish(value: ApprovedResult | null): void {
 		if (this.settled) return;
 		this.settled = true;
 		this.resolve(value);
