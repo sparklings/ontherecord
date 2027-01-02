@@ -6,6 +6,15 @@ export interface TranscriptSearchMatch {
 	line: number;
 }
 
+const PAGE_SIZE = 50;
+
+export function transcriptSearchPage(matches: readonly TranscriptSearchMatch[], index: number) {
+	const last = Math.max(0, Math.ceil(matches.length / PAGE_SIZE) - 1);
+	const page = Math.max(0, Math.min(index, last));
+	const start = page * PAGE_SIZE;
+	return { page, last, start, rows: matches.slice(start, start + PAGE_SIZE) };
+}
+
 const TRANSCRIPT_BLOCK = /<!-- on-the-record:begin audio="([^"]*)" -->[ \t]*\r?\n([\s\S]*?)<!-- on-the-record:end -->/g;
 const TIMESTAMPED_SEGMENT = /^\s*-\s+\[(\d+:\d{2}(?::\d{2})?)\]\s+(.+?)\s*$/;
 
@@ -29,11 +38,11 @@ export function findTranscriptMatches(
 			// Keep the encoded value visible for a manually edited marker.
 		}
 
+		const precedingNewlines = content.slice(0, bodyStart).match(/\n/g)?.length ?? 0;
 		let lineOffset = 0;
 		for (const line of body.split(/\r?\n/)) {
 			const segment = TIMESTAMPED_SEGMENT.exec(line);
 			if (segment && segment[2].toLocaleLowerCase().includes(normalizedQuery)) {
-				const precedingNewlines = content.slice(0, bodyStart).match(/\n/g)?.length ?? 0;
 				matches.push({
 					notePath,
 					audioPath,
