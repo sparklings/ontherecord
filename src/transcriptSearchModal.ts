@@ -1,6 +1,6 @@
 import { MarkdownView, Modal, Setting, TFile } from "obsidian";
 import type { App } from "obsidian";
-import type { TranscriptSearchMatch } from "./transcriptSearch.ts";
+import { transcriptSearchPage, type TranscriptSearchMatch } from "./transcriptSearch.ts";
 
 export class TranscriptSearchModal extends Modal {
 	constructor(
@@ -61,9 +61,44 @@ export class TranscriptSearchResultsModal extends Modal {
 			this.contentEl.createEl("p", { text: "일치하는 전사 segment가 없습니다." });
 			return;
 		}
-		this.contentEl.createEl("p", { text: `${this.matches.length}개 segment에서 찾았습니다.` });
-		for (const match of this.matches) {
-			new Setting(this.contentEl)
+		const summary = this.contentEl.createEl("p", { attr: { "aria-live": "polite" } });
+		let current = transcriptSearchPage(this.matches, 0);
+		if (current.last === 0) {
+			summary.setText(`${this.matches.length}개 segment에서 찾았습니다.`);
+			this.renderRows(this.contentEl, current.rows);
+			return;
+		}
+
+		const controls = this.contentEl.createDiv();
+		const first = controls.createEl("button", { text: "처음" });
+		const previous = controls.createEl("button", { text: "이전" });
+		const next = controls.createEl("button", { text: "다음" });
+		const last = controls.createEl("button", { text: "마지막" });
+		const results = this.contentEl.createDiv();
+
+		const show = (index: number) => {
+			current = transcriptSearchPage(this.matches, index);
+			const { page, last: lastPage, start, rows } = current;
+			first.disabled = previous.disabled = page === 0;
+			last.disabled = next.disabled = page === lastPage;
+			summary.setText(`검색 결과 ${this.matches.length}개 중 ${start + 1}–${start + rows.length}번째`);
+			results.empty();
+			this.renderRows(results, rows);
+		};
+		first.addEventListener("click", () => show(0));
+		previous.addEventListener("click", () => show(current.page - 1));
+		next.addEventListener("click", () => show(current.page + 1));
+		last.addEventListener("click", () => show(current.last));
+		show(0);
+	}
+
+	onClose(): void {
+		this.contentEl.empty();
+	}
+
+	private renderRows(container: HTMLElement, matches: readonly TranscriptSearchMatch[]): void {
+		for (const match of matches) {
+			new Setting(container)
 				.setName(`${match.notePath} · ${match.timestamp}`)
 				.setDesc(`${match.audioPath}\n${match.text}`)
 				.addButton((button) =>

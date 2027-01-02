@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { findTranscriptMatches } from "../src/transcriptSearch.ts";
+import { findTranscriptMatches, transcriptSearchPage } from "../src/transcriptSearch.ts";
 
 test("searches only timestamped segments inside generated transcript blocks", () => {
 	const note = [
@@ -43,4 +43,31 @@ test("blank queries and un-timestamped transcript text do not produce matches", 
 	].join("\n");
 	assert.deepEqual(findTranscriptMatches("Meeting.md", note, "  "), []);
 	assert.deepEqual(findTranscriptMatches("Meeting.md", note, "keyword"), []);
+});
+
+test("pages long transcripts without losing the note line or duplicating a result", () => {
+	const note = [
+		"회의록",
+		'<!-- on-the-record:begin audio="meeting.m4a" -->',
+		...Array.from({ length: 100 }, (_, i) => `- [1:02:03] 결정 ${i}`),
+		"<!-- on-the-record:end -->",
+		'<!-- on-the-record:begin audio="later.m4a" -->',
+		"- [00:01] 마지막 결정",
+		"<!-- on-the-record:end -->",
+	].join("\r\n");
+	const matches = findTranscriptMatches("Meeting.md", note, "결정");
+	const first = transcriptSearchPage(matches, 0);
+	const second = transcriptSearchPage(matches, 1);
+	const last = transcriptSearchPage(matches, 2);
+	assert.equal(first.rows.length, 50);
+	assert.equal(second.start, 50);
+	assert.equal(last.rows.length, 1);
+	assert.equal(last.rows[0].line, 104);
+	assert.equal(last.rows[0].audioPath, "later.m4a");
+	assert.deepEqual([...first.rows, ...second.rows, ...last.rows], matches);
+	assert.deepEqual(transcriptSearchPage(matches, 3), last);
+	assert.deepEqual(transcriptSearchPage(matches, -1), first);
+	assert.equal(transcriptSearchPage(matches.slice(0, 100), 0).last, 1);
+	assert.equal(transcriptSearchPage(matches.slice(0, 50), 0).last, 0);
+	assert.deepEqual(transcriptSearchPage([], 0).rows, []);
 });
